@@ -1,0 +1,47 @@
+{
+  "name": "Radar de Expansão - atualização semanal",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [ { "field": "weeks", "triggerAtDay": [1], "triggerAtHour": 6 } ] }
+      },
+      "name": "Toda segunda, 6h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "command": "cd CAMINHO_DO_PROJETO && .venv\\Scripts\\python -m src.ingestao.rodar_tudo"
+      },
+      "name": "1. Buscar dados (bronze)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [260, 0]
+    },
+    {
+      "parameters": {
+        "command": "cd CAMINHO_DO_PROJETO && .venv\\Scripts\\python -m src.transformacao.bronze_para_silver"
+      },
+      "name": "2. Tratar dados (silver)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [520, 0]
+    },
+    {
+      "parameters": {
+        "command": "cd CAMINHO_DO_PROJETO && .venv\\Scripts\\python -m src.transformacao.executar_sql src/transformacao/sql/04_cria_gold.sql"
+      },
+      "name": "3. Recalcular ranking (gold)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [780, 0]
+    }
+  ],
+  "connections": {
+    "Toda segunda, 6h": { "main": [ [ { "node": "1. Buscar dados (bronze)", "type": "main", "index": 0 } ] ] },
+    "1. Buscar dados (bronze)": { "main": [ [ { "node": "2. Tratar dados (silver)", "type": "main", "index": 0 } ] ] },
+    "2. Tratar dados (silver)": { "main": [ [ { "node": "3. Recalcular ranking (gold)", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
