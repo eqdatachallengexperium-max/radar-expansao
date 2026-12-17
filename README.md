@@ -1,5 +1,7 @@
 # Radar de Expansão — PharmaGeo BI
 
+## ▶️ [VER A APRESENTAÇÃO (clique aqui)](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2Feqdatachallengexperium-max%2Fradar-expansao%2Fmain%2Fapresentacao.ppsx)
+
 Cliente: rede de farmácias com sede em Fortaleza (CE).
 Pergunta: **onde abrir as próximas 5 unidades no Ceará?**
 
