@@ -115,7 +115,7 @@ Chave natural de controle: (`endpoint`, `parametros`). A bronze **só recebe ins
 1. `pib_per_capita = pib_mil_reais * 1000 / populacao`, com PIB 2023 e população do ano mais próximo (2024); gravar `ano_pib` e `ano_populacao` na linha.
 2. `crescimento_pop_pct = (pop_2026 / pop_2024 - 1) * 100` (as duas estimativas são pós-Censo 2022 e comparáveis).
 3. Normalização min-max de cada critério entre os municípios elegíveis (Fortaleza e municípios sem dados ficam fora).
-4. `nota_final = soma(peso_i * nota_i)` com os pesos de `gold.pesos_ranking` (padrão: 30, 30, 25, 15).
+4. `nota_final = soma(peso_i * nota_i)` com os pesos de `gold.pesos_ranking` (padrão: população 25, PIB per capita 25, crescimento 20, PIB total 10, idosos 20).
 5. `gold.contexto_macro`: Selic e dólar com a média do mês; IPCA já mensal.
 
 ## 6. Carga de dados novos (n8n)
@@ -139,12 +139,13 @@ python -m venv .venv && .venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env      # preencher DATABASE_URL
 python -m src.ingestao.rodar_tudo
-python -m src.transformacao.rodar_tudo
+python -m src.transformacao.bronze_para_silver
+python -m src.transformacao.executar_sql src/transformacao/sql/04_cria_gold.sql
 streamlit run src/app/app.py
 ```
 
 ## 8. Dashboard (Streamlit)
-Abas: **Ranking** (com filtros e sliders de peso), **Município** (indicadores de um município), **Cenário econômico** (Selic, dólar, IPCA) e **Como o ranking é calculado** (texto simples com os critérios e a limitação dos dados). Lê **apenas** o schema `gold`, com um usuário de leitura.
+Abas: **Síntese executiva**, **Cenário macroeconômico**, **Atratividade territorial**, **Ranking municipal** (com filtros por estado e região, sliders de peso), **Município**, **Explorar os dados** e **Metodologia**. Lê **apenas** o schema `gold`, com um usuário de leitura.
 
 ## 9. Segurança
 - Nenhuma senha ou URL de banco no código ou no GitHub; só em `.env` (fora do Git) e nos Secrets do Streamlit Cloud e do n8n.

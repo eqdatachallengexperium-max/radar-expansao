@@ -10,4 +10,6 @@
 - Comparar população antes e depois do Censo 2022 distorce o crescimento; usar 2024 → 2026.
 - Valores vêm como texto e precisam de conversão na silver.
 
-**Ajustes meus:** _(preencher)_
+**Ajustes meus:** _(rascunho para revisar)_
+- A tabela 7060 só tem IPCA a partir de 2020; para 2015 a 2019 passou a ser usada a série 1737.
+- _(completar: o que eu conferi nas respostas das APIs)_

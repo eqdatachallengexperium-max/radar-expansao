@@ -5,4 +5,9 @@
 
 **Entrega da IA:** primeira versão dos três documentos, com critérios do ranking (população, PIB per capita, crescimento, PIB total), modelo bronze/silver/gold, plano do n8n e regras para a IA.
 
-**Ajustes meus:** _(preencher: revisei os pesos do ranking? mudei o escopo? excluí Fortaleza por quê? ajustei janelas de ano?)_
+**Ajustes meus:** _(rascunho para revisar)_
+- Fiquei com a rede de farmácias; cheguei a considerar academia.
+- Usei o Supabase porque o professor pediu.
+- Perguntei se dava para usar um schema só e decidi manter os três (bronze, silver e gold).
+- Os pesos do ranking mudaram depois da primeira versão: entrou o critério de idosos (65+).
+- _(completar: por que concordo com os pesos e com Fortaleza ficar fora)_

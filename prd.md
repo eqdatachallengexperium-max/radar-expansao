@@ -17,14 +17,15 @@ Hoje a escolha das cidades é feita "no feeling": quem conhece alguém, onde o c
 6. O momento econômico favorece expandir agora ou esperar? (Selic, IPCA e câmbio)
 
 ## 4. Critérios do ranking e justificativa
-O ranking é uma nota de 0 a 100 por município, combinando quatro critérios normalizados (min-max, de 0 a 1):
+O ranking é uma nota de 0 a 100 por município, combinando cinco critérios normalizados (min-max):
 
 | Critério | Peso | Por que importa para farmácia |
 |---|---|---|
-| **Tamanho do mercado** (população estimada, ano mais recente) | 30% | Mais habitantes, mais clientes e mais receitas médicas |
-| **Poder de compra** (PIB per capita) | 30% | Medicamentos de venda livre, dermocosméticos e higiene dependem da renda local |
-| **Crescimento populacional** (variação % de 2024 a 2026) | 25% | Mercado em expansão sustenta uma loja nova por muitos anos |
-| **Dinamismo econômico** (PIB total do município) | 15% | Comércio e serviços ativos atraem fluxo de pessoas e a vizinhança |
+| **Tamanho do mercado** (população estimada, ano mais recente) | 25% | Mais habitantes, mais clientes e mais receitas médicas |
+| **Poder de compra** (PIB per capita) | 25% | Medicamentos de venda livre, dermocosméticos e higiene dependem da renda local |
+| **Crescimento populacional** (variação % de 2024 a 2026) | 20% | Mercado em expansão sustenta uma loja nova por muitos anos |
+| **Perfil de saúde** (% de pessoas com 65 anos ou mais, Censo 2022) | 20% | Idosos tendem a usar mais medicamentos de uso contínuo |
+| **Dinamismo econômico** (PIB total do município) | 10% | Comércio e serviços ativos atraem fluxo de pessoas e a vizinhança |
 
 Os pesos são parâmetros de negócio: o diretor pode ajustá-los no dashboard e o ranking é recalculado. O padrão acima é o ponto de partida e fica documentado aqui.
 
@@ -38,7 +39,7 @@ Os pesos são parâmetros de negócio: o diretor pode ajustá-los no dashboard e
 ## 5. Escopo
 **Dentro:**
 - Os 184 municípios do Ceará (código de UF 23 no IBGE).
-- Dados do IBGE: população estimada (agregado 6579), PIB dos Municípios (agregado 5938) e IPCA mensal (agregado 7060).
+- Dados do IBGE: população estimada (agregado 6579), PIB dos Municípios (agregado 5938), pessoas com 65 anos ou mais (agregado 9514) e IPCA mensal (agregados 7060 e 1737).
 - Dados do Banco Central: meta da Selic (série 432) e dólar (série 10813).
 - Pipeline em três camadas (bronze, silver, gold), automação no n8n e dashboard no Streamlit.
 
@@ -59,7 +60,3 @@ Os pesos são parâmetros de negócio: o diretor pode ajustá-los no dashboard e
 - A estimativa de população não existe para todos os anos, e o PIB dos Municípios sai com cerca de dois anos de atraso. O ranking usa o **ano mais recente de cada fonte** (população 2024 a 2026; PIB até 2023) e isso fica visível no dashboard.
 - O PIB per capita é calculado com o PIB e a população do **mesmo ano** sempre que possível. Quando não for, o ano de cada um é mostrado.
 - O ranking é uma ferramenta de apoio. Ele não substitui a visita ao local e a análise de ponto comercial.
-
-
-## Atualização dos critérios
-O ranking agora tem cinco critérios: população (25), PIB per capita (25), crescimento da população (20), PIB total (10) e perfil de saúde, medido pela % de pessoas com 65+ anos no Censo 2022 (20). Justificativa do novo critério: idosos tendem a usar mais medicamentos de uso contínuo. Limitação: o ranking não mede a concorrência.
