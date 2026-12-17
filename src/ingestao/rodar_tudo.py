@@ -3,7 +3,7 @@ Uso: python -m src.ingestao.rodar_tudo
 Pode rodar de novo: o que já está na bronze (mesmo endpoint e mesmos parâmetros) é pulado."""
 import json
 import time
-from datetime import date
+from datetime import date, datetime, timedelta
 
 import requests
 from psycopg.types.json import Jsonb
@@ -69,6 +69,17 @@ def ingerir(con, fonte: str, endpoint: str, parametros: dict, url: str, query: d
     return "novo"
 
 
+def periodos_disponiveis(agregado: int, reserva: list) -> list:
+    """Pergunta ao IBGE quais períodos existem hoje, para pegar dado novo sem mexer no código.
+    Se a consulta falhar, usa a lista de reserva."""
+    _, corpo = pegar(f"{IBGE}/api/v3/agregados/{agregado}/periodos")
+    try:
+        return sorted(int(p["id"]) for p in corpo) or reserva
+    except (TypeError, KeyError, ValueError):
+        print(f"    AVISO: não consegui ver os períodos do agregado {agregado}; usando a lista fixa")
+        return reserva
+
+
 def lista_ibge():
     """Todas as chamadas do IBGE: (endpoint, parametros, url, query)."""
     ep = f"{IBGE}/api/v1/localidades/estados/23/municipios"
@@ -76,12 +87,12 @@ def lista_ibge():
     _, lista_mun = pegar(ep)  # códigos dos municípios, usados na consulta do Censo Escolar
     codigos = [str(m["id"]) for m in (lista_mun or [])]
 
-    for ano in ANOS_POPULACAO:
+    for ano in [a for a in periodos_disponiveis(6579, ANOS_POPULACAO) if a >= ANOS_POPULACAO[0]]:
         ep = f"{IBGE}/api/v3/agregados/6579/variaveis/9324"
         par = {"periodo": str(ano), "variavel": 9324, "localidades": "N6[N3[23]]"}
         yield ep, par, f"{IBGE}/api/v3/agregados/6579/periodos/{ano}/variaveis/9324", {"localidades": "N6[N3[23]]"}
 
-    for ano in ANOS_PIB:
+    for ano in [a for a in periodos_disponiveis(5938, ANOS_PIB) if a >= ANOS_PIB[0]]:
         ep = f"{IBGE}/api/v3/agregados/5938/variaveis/37"
         par = {"periodo": str(ano), "variavel": 37, "localidades": "N6[N3[23]]"}
         yield ep, par, f"{IBGE}/api/v3/agregados/5938/periodos/{ano}/variaveis/37", {"localidades": "N6[N3[23]]"}
@@ -91,8 +102,10 @@ def lista_ibge():
     yield ep, par, f"{IBGE}/api/v3/agregados/9514/periodos/2022/variaveis/93", {"localidades": "N6[N3[23]]", "classificacao": CLASSIF_IDADE}
 
     hoje = date.today()
-    for ano in range(ANO_INICIAL_IPCA, hoje.year + 1):
-        fim = 12 if ano < hoje.year else max(hoje.month - 1, 1)  # o IPCA do mês corrente ainda não saiu
+    mes_anterior = hoje.year * 100 + max(hoje.month - 1, 1)  # reserva: o IPCA do mês corrente ainda não saiu
+    ultimo_ipca = periodos_disponiveis(7060, [mes_anterior])[-1]  # último mês publicado (AAAAMM)
+    for ano in range(ANO_INICIAL_IPCA, ultimo_ipca // 100 + 1):
+        fim = 12 if ano < ultimo_ipca // 100 else ultimo_ipca % 100
         periodo = f"{ano}01-{ano}{fim:02d}"
         if ano < 2020:
             # A tabela 7060 só existe a partir de 2020; antes disso vale a série histórica 1737
@@ -119,33 +132,48 @@ def lista_ibge():
         yield ep, par, f"{ep}/{'|'.join(codigos)}", None
 
 
-def lista_bcb():
-    """Séries do Banco Central em lotes de 5 anos (o limite da API é 10 anos por chamada)."""
+def ultima_data_bcb(con, indicador: str):
+    """Última data final do Banco Central já guardada na bronze (None se ainda não há nada)."""
+    linha = con.execute(
+        "select max(to_date(parametros->>'dataFinal', 'DD/MM/YYYY')) from bronze.respostas_api "
+        "where fonte = 'BCB' and status_http = 200 and parametros->>'indicador' = %s",
+        (indicador,),
+    ).fetchone()
+    return linha[0]
+
+
+def lista_bcb(con):
+    """Séries do Banco Central. Na primeira carga, lotes de 5 anos (o limite da API é 10 por chamada);
+    depois, só o período novo."""
     hoje = date.today()
     for indicador, codigo in BCB_SERIES.items():
-        ano = BCB_INICIO
-        while ano <= hoje.year:
-            ini = date(ano, 1, 1)
-            fim = min(date(ano + 4, 12, 31), hoje)
+        ultima = ultima_data_bcb(con, indicador)
+        # volta 7 dias para a janela nunca ficar vazia (fim de semana e feriado não têm cotação)
+        inicio = ultima - timedelta(days=7) if ultima else date(BCB_INICIO, 1, 1)
+        if ultima and ultima >= hoje:
+            continue
+        ini = inicio
+        while ini <= hoje:
+            fim = min(date(ini.year + 4, 12, 31), hoje)
             ep = f"{BCB}/bcdata.sgs.{codigo}/dados"
             par = {"indicador": indicador, "dataInicial": ini.strftime("%d/%m/%Y"), "dataFinal": fim.strftime("%d/%m/%Y")}
             yield ep, par, ep, {"formato": "json", "dataInicial": par["dataInicial"], "dataFinal": par["dataFinal"]}
-            ano += 5
+            ini = date(fim.year + 1, 1, 1)
 
 
 def por_ano(par: dict):
     """Quebra uma janela do BCB em anos inteiros. Usado quando a janela grande falha."""
-    ini = date(int(par["dataInicial"][6:]), 1, 1)
+    ini = datetime.strptime(par["dataInicial"], "%d/%m/%Y").date()
     fim = date(int(par["dataFinal"][6:]), int(par["dataFinal"][3:5]), int(par["dataFinal"][:2]))
     for ano in range(ini.year, fim.year + 1):
-        d1 = date(ano, 1, 1)
+        d1 = max(date(ano, 1, 1), ini)
         d2 = min(date(ano, 12, 31), fim)
         yield {"indicador": par["indicador"], "dataInicial": d1.strftime("%d/%m/%Y"), "dataFinal": d2.strftime("%d/%m/%Y")}
 
 
 def main():
     with conectar() as con:
-        for fonte, lista in (("IBGE", lista_ibge()), ("BCB", lista_bcb())):
+        for fonte, lista in (("IBGE", lista_ibge()), ("BCB", lista_bcb(con))):
             print(f"\n== {fonte}")
             contagem = {"novo": 0, "pulado": 0, "erro": 0}
             for ep, par, url, query in lista:
