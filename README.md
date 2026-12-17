@@ -7,7 +7,7 @@ O projeto busca dados públicos (IBGE e Banco Central), organiza em um banco de 
 
 > Link do painel: https://radar-expansao-ktpja6ap3ufajdn72jzwn2.streamlit.app
 
-**Apresentação (slides):** [abrir a apresentação](https://github.com/eqdatachallengexperium-max/radar-expansao/blob/main/apresentacao.pdf)
+**Apresentação (slides):** [abrir a apresentação](https://github.com/eqdatachallengexperium-max/radar-expansao/blob/main/apresentacao.pdf) · [baixar em PowerPoint (.ppsx)](https://github.com/eqdatachallengexperium-max/radar-expansao/raw/main/apresentacao.ppsx)
 
 ## Telas do painel
 
