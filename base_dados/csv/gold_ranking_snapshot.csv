@@ -1,0 +1,184 @@
+id_municipio,posicao,nome,nota_final,nota_populacao,nota_pib_per_capita,nota_crescimento,nota_pib_total,populacao,pib_per_capita,crescimento_pop_pct,pib_mil_reais,mesorregiao,microrregiao
+2307650,1,Maracanaú,53.01,66.09,40.45,62.28,100.0,253442,54228.92,1.505,13540094,Metropolitana de Fortaleza,Fortaleza
+2303709,2,Caucaia,51.52,100.0,15.2,61.62,72.79,380944,26278.33,1.388,9873557,Metropolitana de Fortaleza,Fortaleza
+2312403,3,São Gonçalo do Amarante,51.38,14.33,100.0,67.04,50.78,58848,120147.71,2.346,6908373,Norte Cearense,Baixo Curu
+2307304,4,Juazeiro do Norte,45.85,80.58,10.71,62.96,47.43,307928,21311.74,1.625,6457543,Sul Cearense,Cariri
+2312908,5,Sobral,40.45,56.58,19.1,60.09,48.41,217690,30605.47,1.117,6588929,Noroeste Cearense,Sobral
+2301000,6,Aquiraz,38.68,21.52,43.17,61.3,35.51,85865,57247.81,1.331,4851008,Metropolitana de Fortaleza,Fortaleza
+2304285,7,Eusébio,36.86,20.93,47.03,77.28,36.17,83641,61520.62,4.155,4940352,Metropolitana de Fortaleza,Fortaleza
+2305506,8,Iguatu,33.08,26.05,12.15,57.4,16.88,102907,22904.75,0.642,2342034,Centro-Sul Cearense,Iguatu
+2304202,9,Crato,32.55,35.86,7.44,60.11,17.65,139781,17691.76,1.121,2445567,Sul Cearense,Cariri
+2308708,10,Morada Nova,32.0,16.09,17.43,54.89,13.44,65453,28749.17,0.199,1877982,Jaguaribe,Baixo Jaguaribe
+2310803,11,Pereiro,31.49,2.9,29.24,53.02,4.43,15848,41823.3,-0.132,663694,Jaguaribe,Serra do Pereiro
+2311405,12,Quixeramobim,30.89,21.83,11.76,61.9,13.81,87030,22478.16,1.437,1928559,Sertões Cearenses,Sertão de Quixeramobim
+2305233,13,Horizonte,30.65,20.58,24.96,70.69,21.51,82325,37090.77,2.991,2964814,Metropolitana de Fortaleza,Pacajus
+2307601,14,Limoeiro do Norte,30.58,15.42,18.35,59.76,13.26,62945,29767.44,1.06,1854065,Jaguaribe,Baixo Jaguaribe
+2302206,15,Beberibe,30.42,13.65,14.91,59.93,10.23,56272,25967.47,1.089,1445505,Norte Cearense,Cascavel
+2313302,16,Tauá,30.28,15.98,4.59,60.63,6.43,65035,14541.27,1.214,934349,Sertões Cearenses,Sertão de Inhamuns
+2304103,17,Crateús,30.24,20.08,5.7,58.2,8.84,80435,15770.46,0.784,1258625,Sertões Cearenses,Sertão de Cratéus
+2312502,18,São João do Jaguaribe,29.89,0.17,12.83,32.96,0.52,5579,23665.06,-3.677,137068,Jaguaribe,Baixo Jaguaribe
+2301109,19,Aracati,29.73,19.86,14.01,60.12,14.1,79636,24970.45,1.123,1966473,Jaguaribe,Litoral de Aracati
+2306405,20,Itapipoca,29.03,35.33,8.16,53.37,18.43,137795,18495.42,-0.07,2550371,Norte Cearense,Itapipoca
+2313559,21,Tururu,28.66,3.13,1.06,100.0,0.72,16720,10636.02,8.171,164401,Norte Cearense,Uruburetama
+2301901,22,Barbalha,28.52,20.65,10.0,70.59,11.72,82602,20524.38,2.973,1646404,Sul Cearense,Cariri
+2306900,23,Jaguaribe,28.21,8.03,10.51,54.36,5.0,35161,21091.76,0.105,740827,Jaguaribe,Médio Jaguaribe
+2306256,24,Itaitinga,28.16,18.43,21.53,82.35,16.96,74250,33287.64,5.052,2352737,Metropolitana de Fortaleza,Fortaleza
+2314003,25,Várzea Alegre,28.15,9.58,4.2,56.67,3.77,40980,14108.41,0.513,575214,Centro-Sul Cearense,Várzea Alegre
+2313401,26,Tianguá,28.01,22.02,15.21,64.41,16.31,87757,26298.26,1.881,2265253,Noroeste Cearense,Ibiapaba
+2311355,27,Quixelô,27.87,3.21,4.28,54.17,1.29,17004,14200.62,0.071,241297,Centro-Sul Cearense,Iguatu
+2313005,27,Solonópole,27.87,3.69,9.33,56.63,2.25,18831,19785.07,0.507,370693,Sertões Cearenses,Sertão de Senador Pompeu
+2300309,29,Acopiara,27.8,10.83,5.01,47.13,4.65,45673,15006.71,-1.173,693535,Sertões Cearenses,Sertão de Senador Pompeu
+2303501,29,Cascavel,27.8,19.25,7.24,60.99,9.4,77340,17473.5,1.277,1334364,Norte Cearense,Cascavel
+2302503,31,Brejo Santo,27.7,13.2,12.69,62.26,8.88,54585,23501.49,1.501,1263863,Sul Cearense,Brejo Santo
+2305605,32,Independência,27.66,5.17,6.49,50.77,2.53,24400,16637.91,-0.53,408128,Sertões Cearenses,Sertão de Cratéus
+2311306,33,Quixadá,27.63,22.4,6.0,58.29,10.07,89190,16098.44,0.799,1424438,Sertões Cearenses,Sertão de Quixeramobim
+2302404,34,Boa Viagem,27.59,12.54,3.88,53.02,4.83,52100,13757.61,-0.132,717721,Sertões Cearenses,Sertão de Quixeramobim
+2311801,35,Russas,27.57,18.65,9.84,57.49,10.76,75073,20347.81,0.658,1517580,Jaguaribe,Baixo Jaguaribe
+2307502,36,Lavras da Mangabeira,27.38,7.25,3.97,55.14,2.8,32201,13853.0,0.243,445000,Centro-Sul Cearense,Lavras da Mangabeira
+2302800,37,Canindé,27.28,19.3,5.44,56.18,8.37,77536,15476.15,0.426,1194867,Norte Cearense,Canindé
+2312700,38,Senador Pompeu,27.27,5.35,8.48,52.26,3.02,25076,18848.19,-0.266,473900,Sertões Cearenses,Sertão de Senador Pompeu
+2311504,39,Quixeré,27.25,4.46,25.15,56.39,5.48,21707,37292.45,0.463,805778,Jaguaribe,Baixo Jaguaribe
+2310902,40,Piquet Carneiro,27.23,3.3,2.14,59.06,1.01,17363,11831.94,0.936,203533,Sertões Cearenses,Sertão de Senador Pompeu
+2303808,41,Cedro,27.11,4.66,3.57,48.2,1.76,22455,13408.15,-0.983,304070,Centro-Sul Cearense,Iguatu
+2303303,42,Cariús,27.03,3.26,3.43,50.24,1.2,17225,13256.27,-0.623,229771,Centro-Sul Cearense,Várzea Alegre
+2312205,43,Santa Quitéria,26.94,9.72,10.09,51.71,5.88,41496,20631.14,-0.363,859225,Noroeste Cearense,Santa Quitéria
+2309300,44,Nova Russas,26.92,7.22,3.67,55.09,2.71,32089,13523.71,0.234,432948,Sertões Cearenses,Sertão de Cratéus
+2306009,45,Iracema,26.91,2.53,7.33,55.97,1.38,14467,17566.72,0.389,253154,Jaguaribe,Serra do Pereiro
+2305407,46,Icó,26.88,15.89,4.34,52.8,6.36,64691,14258.29,-0.171,923966,Centro-Sul Cearense,Iguatu
+2308351,47,Milhã,26.82,2.62,6.9,59.64,1.36,14787,17098.8,1.039,250241,Sertões Cearenses,Sertão de Senador Pompeu
+2305001,48,Guaraciaba do Norte,26.8,10.6,9.37,60.52,6.02,44823,19830.09,1.194,878354,Noroeste Cearense,Ibiapaba
+2308500,49,Mombaça,26.79,8.86,4.35,48.13,3.59,38264,14277.06,-0.996,551794,Sertões Cearenses,Sertão de Senador Pompeu
+2305803,50,Ipu,26.73,10.17,5.68,56.73,4.52,43193,15744.72,0.524,676519,Noroeste Cearense,Ipu
+2307403,51,Jucás,26.7,5.24,5.8,55.24,2.4,24655,15875.32,0.26,390390,Centro-Sul Cearense,Várzea Alegre
+2310506,51,Pedra Branca,26.7,9.91,1.74,52.97,3.07,42198,11387.39,-0.14,481197,Sertões Cearenses,Sertão de Senador Pompeu
+2304269,53,Deputado Irapuan Pinheiro,26.62,1.12,3.71,53.89,0.42,9174,13565.42,0.022,124422,Sertões Cearenses,Sertão de Senador Pompeu
+2309607,54,Pacajus,26.59,18.91,13.29,63.03,12.92,76051,24163.96,1.638,1808068,Metropolitana de Fortaleza,Pacajus
+2307700,55,Maranguape,26.58,27.49,8.13,50.57,14.43,108323,18461.99,-0.564,2011194,Metropolitana de Fortaleza,Fortaleza
+2309508,56,Orós,26.33,3.97,3.54,49.58,1.49,19871,13376.84,-0.739,267791,Centro-Sul Cearense,Iguatu
+2313807,57,Uruburetama,26.26,4.66,10.36,85.17,2.8,22460,20926.45,5.55,445294,Norte Cearense,Uruburetama
+2305654,57,Ipaporanga,26.26,1.87,1.61,56.18,0.49,11988,11238.17,0.427,134150,Sertões Cearenses,Sertão de Cratéus
+2302008,59,Barro,26.18,3.86,4.62,48.16,1.63,19474,14568.97,-0.991,286557,Sul Cearense,Barro
+2300804,60,Antonina do Norte,26.16,0.69,3.67,57.17,0.25,7529,13520.98,0.601,101191,Centro-Sul Cearense,Várzea Alegre
+2301604,61,Assaré,26.09,4.58,4.06,52.95,1.8,22180,13947.6,-0.144,309804,Sul Cearense,Chapada do Araripe
+2305902,61,Ipueiras,26.09,8.87,1.05,53.82,2.52,38289,10626.38,0.01,406831,Noroeste Cearense,Ipu
+2306702,63,Jaguaretama,26.01,3.36,7.7,52.45,1.85,17584,17983.94,-0.233,316967,Jaguaribe,Médio Jaguaribe
+2313955,64,Varjota,26.0,3.67,15.09,56.62,3.12,18754,26156.7,0.504,488084,Noroeste Cearense,Ipu
+2310308,65,Parambu,25.85,7.44,1.08,55.49,2.09,32916,10649.93,0.305,349488,Sertões Cearenses,Sertão de Inhamuns
+2313203,66,Tamboril,25.82,5.42,2.84,53.39,1.87,25314,12601.24,-0.067,319202,Sertões Cearenses,Sertão de Cratéus
+2313104,67,Tabuleiro do Norte,25.79,7.25,7.94,56.45,3.84,32196,18244.1,0.474,584614,Jaguaribe,Baixo Jaguaribe
+2301505,68,Arneiroz,25.76,0.71,1.9,53.17,0.15,7611,11560.31,-0.105,88078,Sertões Cearenses,Sertão de Inhamuns
+2300200,69,Acaraú,25.55,17.26,7.88,62.73,8.78,69848,18183.35,1.585,1250251,Noroeste Cearense,Litoral de Camocim e Acaraú
+2313500,70,Trairi,25.34,15.3,6.71,62.5,7.21,62466,16891.26,1.544,1039083,Norte Cearense,Itapipoca
+2304301,71,Farias Brito,25.28,3.59,3.25,50.26,1.3,18442,13052.22,-0.62,242210,Sul Cearense,Caririaçu
+2305209,72,Hidrolândia,25.2,3.51,3.33,51.38,1.28,18148,13148.26,-0.422,239627,Noroeste Cearense,Santa Quitéria
+2312304,73,São Benedito,25.18,12.05,7.46,58.82,6.05,50274,17721.09,0.893,883024,Noroeste Cearense,Ibiapaba
+2309003,74,Mucambo,25.13,2.4,2.55,52.92,0.78,13988,12285.25,-0.15,172104,Noroeste Cearense,Sobral
+2301257,75,Ararendá,25.12,1.76,2.74,58.25,0.56,11576,12487.94,0.792,143424,Sertões Cearenses,Sertão de Cratéus
+2304459,76,Fortim,25.01,3.57,11.04,63.58,2.4,18365,21677.71,1.734,391326,Jaguaribe,Litoral de Aracati
+2305704,77,Ipaumirim,25.0,2.0,5.02,55.36,0.89,12476,15019.77,0.281,186861,Centro-Sul Cearense,Lavras da Mangabeira
+2310001,78,Palhano,24.91,1.28,3.15,58.09,0.43,9745,12941.99,0.765,125162,Jaguaribe,Baixo Jaguaribe
+2309409,79,Novo Oriente,24.88,6.44,2.15,55.81,2.05,29148,11833.56,0.362,343682,Sertões Cearenses,Sertão de Cratéus
+2313252,80,Tarrafas,24.86,0.68,5.29,46.27,0.37,7525,15319.56,-1.324,116827,Centro-Sul Cearense,Várzea Alegre
+2306801,81,Jaguaribara,24.79,1.52,8.12,55.04,0.96,10680,18443.41,0.225,196533,Jaguaribe,Médio Jaguaribe
+2313609,81,Ubajara,24.79,7.87,13.57,57.38,5.73,34531,24477.94,0.638,839887,Noroeste Cearense,Ibiapaba
+2308609,83,Monsenhor Tabosa,24.75,3.38,2.24,54.12,1.06,17675,11941.69,0.062,210938,Sertões Cearenses,Sertão de Cratéus
+2300606,84,Altaneira,24.74,0.54,3.4,54.33,0.18,6977,13217.79,0.1,92128,Sul Cearense,Caririaçu
+2310209,85,Paracuru,24.71,9.94,6.27,65.64,4.54,42317,16396.53,2.099,679587,Norte Cearense,Baixo Curu
+2303105,86,Cariré,24.7,3.49,3.68,53.7,1.31,18073,13529.07,-0.011,244538,Noroeste Cearense,Sobral
+2306207,86,Itaiçaba,24.7,0.76,3.49,56.82,0.27,7821,13323.82,0.54,103646,Jaguaribe,Litoral de Aracati
+2301703,88,Aurora,24.61,5.13,2.32,52.74,1.67,24223,12030.74,-0.181,291950,Sul Cearense,Barro
+2302701,89,Campos Sales,24.59,5.6,4.27,52.36,2.25,26017,14190.13,-0.249,370107,Sul Cearense,Chapada do Araripe
+2313708,90,Umari,24.51,0.53,2.52,48.99,0.13,6934,12245.53,-0.844,85633,Centro-Sul Cearense,Lavras da Mangabeira
+2311900,91,Saboeiro,24.47,2.37,3.74,46.43,0.92,13854,13595.18,-1.297,190822,Sertões Cearenses,Sertão de Inhamuns
+2304236,92,Croatá,24.45,3.49,5.64,56.37,1.6,18090,15703.17,0.461,282767,Noroeste Cearense,Ibiapaba
+2311108,93,Porteiras,24.43,3.47,3.29,61.96,1.22,18002,13097.66,1.448,232418,Sul Cearense,Cariri
+2303659,94,Catunda,24.36,1.58,2.96,58.58,0.52,10909,12730.33,0.851,137704,Noroeste Cearense,Santa Quitéria
+2307007,95,Jaguaruana,24.31,7.5,9.62,55.29,4.44,33159,20111.58,0.269,665090,Jaguaribe,Baixo Jaguaribe
+2308401,96,Missão Velha,24.26,9.11,5.4,60.31,3.94,39215,15432.22,1.156,598261,Sul Cearense,Cariri
+2311702,97,Reriutaba,24.25,3.75,2.76,53.29,1.27,19043,12515.77,-0.084,238538,Noroeste Cearense,Ipu
+2304277,98,Ereré,24.18,0.38,5.93,51.82,0.26,6371,16024.56,-0.344,102445,Jaguaribe,Serra do Pereiro
+2307205,98,Jati,24.18,0.84,5.95,55.65,0.46,8127,16043.46,0.333,129952,Sul Cearense,Brejo Santo
+2305308,100,Ibiapina,24.16,5.26,7.28,55.55,2.71,24727,17522.21,0.316,431905,Noroeste Cearense,Ibiapaba
+2311264,101,Quiterianópolis,24.15,4.16,2.46,55.81,1.35,20580,12186.58,0.361,249898,Sertões Cearenses,Sertão de Cratéus
+2307106,102,Jardim,24.11,6.37,3.09,57.39,2.24,28891,12875.88,0.641,369628,Sul Cearense,Cariri
+2308104,102,Mauriti,24.11,11.34,4.94,55.98,4.75,47592,14927.79,0.392,707667,Sul Cearense,Barro
+2309706,104,Pacatuba,24.05,21.88,9.49,62.63,12.22,87219,19963.81,1.567,1714352,Metropolitana de Fortaleza,Fortaleza
+2304251,105,Cruz,24.0,7.38,7.5,69.03,3.7,32706,17761.89,2.697,565663,Noroeste Cearense,Litoral de Camocim e Acaraú
+2311603,106,Redenção,23.98,6.24,8.05,54.68,3.36,28405,18364.75,0.162,520806,Norte Cearense,Baturité
+2310852,107,Pindoretama,23.93,5.39,4.79,67.72,2.2,25214,14763.85,2.467,363294,Norte Cearense,Cascavel
+2305357,108,Icapuí,23.92,4.73,9.76,63.38,2.86,22747,20261.32,1.699,453185,Jaguaribe,Litoral de Aracati
+2309458,109,Ocara,23.88,5.42,3.01,56.1,1.89,25322,12795.86,0.412,322686,Norte Cearense,Chorozinho
+2301802,110,Baixio,23.87,0.23,2.68,51.63,0.04,5810,12429.36,-0.377,72488,Centro-Sul Cearense,Lavras da Mangabeira
+2300754,111,Amontada,23.58,10.6,7.92,59.79,5.5,44814,18224.84,1.064,808126,Norte Cearense,Itapipoca
+2304905,112,Groaíras,23.57,1.72,2.31,59.21,0.51,11422,12018.65,0.963,135967,Noroeste Cearense,Sobral
+2308302,113,Milagres,23.52,5.81,2.73,52.06,1.99,26779,12480.98,-0.302,335239,Sul Cearense,Brejo Santo
+2309904,114,Pacujá,23.47,0.37,3.02,54.3,0.1,6351,12803.31,0.095,81237,Noroeste Cearense,Sobral
+2304509,115,Frecheirinha,23.46,3.11,14.84,64.18,2.64,16663,25882.53,1.84,423490,Noroeste Cearense,Coreaú
+2311009,116,Poranga,23.32,2.0,1.56,55.36,0.53,12458,11183.53,0.282,138933,Noroeste Cearense,Ipu
+2301208,117,Aracoiaba,23.24,5.81,2.84,56.1,2.0,26806,12596.79,0.412,336284,Norte Cearense,Baturité
+2302602,118,Camocim,23.23,16.09,5.11,57.49,6.79,65459,15114.13,0.658,982887,Noroeste Cearense,Litoral de Camocim e Acaraú
+2314102,119,Viçosa do Ceará,23.2,15.52,1.89,60.15,4.87,63316,11551.85,1.129,723250,Noroeste Cearense,Ibiapaba
+2302107,120,Baturité,23.13,8.61,5.58,58.81,3.79,37308,15636.41,0.892,578203,Norte Cearense,Baturité
+2303204,121,Caririaçu,23.04,6.02,1.16,55.76,1.69,27579,10739.25,0.353,295136,Sul Cearense,Caririaçu
+2300705,122,Alto Santo,22.97,2.49,8.62,50.2,1.53,14327,18994.52,-0.631,273863,Jaguaribe,Baixo Jaguaribe
+2310258,123,Paraipaba,22.92,7.8,7.82,59.94,4.06,34266,18116.89,1.092,614090,Norte Cearense,Baixo Curu
+2310704,124,Pentecoste,22.86,9.34,3.33,58.98,3.38,40081,13149.14,0.922,522218,Norte Cearense,Médio Curu
+2304657,125,Graça,22.55,2.45,1.62,53.96,0.68,14179,11253.42,0.035,159506,Noroeste Cearense,Sobral
+2311231,126,Potiretama,22.54,0.31,6.84,53.49,0.27,6126,17024.8,-0.049,104345,Jaguaribe,Serra do Pereiro
+2309102,127,Mulungu,22.53,1.64,3.49,60.87,0.59,11131,13326.94,1.255,146503,Norte Cearense,Baturité
+2303931,128,Choró,22.5,1.96,6.89,51.25,1.07,12325,17082.31,-0.444,211479,Sertões Cearenses,Sertão de Quixeramobim
+2307254,129,Jijoca de Jericoacoara,22.49,6.32,14.68,75.14,4.78,28707,25710.11,3.778,711193,Noroeste Cearense,Litoral de Camocim e Acaraú
+2310951,130,Pires Ferreira,22.48,1.61,0.0,56.97,0.27,11014,9458.64,0.566,103591,Noroeste Cearense,Ipu
+2306603,131,Itatira,22.46,4.33,1.57,57.6,1.25,21230,11197.8,0.678,236128,Norte Cearense,Canindé
+2300408,132,Aiuaba,22.43,2.41,2.2,45.61,0.75,14015,11890.01,-1.442,169076,Sertões Cearenses,Sertão de Inhamuns
+2308203,133,Meruoca,22.41,2.93,1.02,61.06,0.74,15952,10582.51,1.289,166664,Noroeste Cearense,Meruoca
+2302305,134,Bela Cruz,22.26,7.93,1.46,59.27,2.33,34776,11078.89,0.973,381568,Noroeste Cearense,Litoral de Camocim e Acaraú
+2305332,135,Ibicuitinga,22.16,1.88,2.83,56.46,0.62,12036,12595.12,0.476,150877,Jaguaribe,Baixo Jaguaribe
+2304707,135,Granja,22.16,13.57,0.57,57.25,3.67,55975,10090.67,0.615,561374,Noroeste Cearense,Litoral de Camocim e Acaraú
+2300903,137,Apuiarés,22.11,2.19,2.86,51.54,0.74,13167,12623.04,-0.393,166864,Norte Cearense,Médio Curu
+2301851,137,Banabuiú,22.11,3.39,7.76,54.57,1.86,17679,18045.71,0.142,318579,Sertões Cearenses,Sertão de Quixeramobim
+2305266,139,Ibaretama,22.03,1.9,3.59,49.96,0.71,12109,13433.27,-0.673,163765,Sertões Cearenses,Sertão de Quixeramobim
+2303402,140,Carnaubal,21.91,3.44,2.18,57.3,1.06,17869,11874.37,0.625,210865,Noroeste Cearense,Ibiapaba
+2304350,141,Forquilha,21.78,5.45,3.91,61.26,2.07,25460,13782.15,1.325,346304,Noroeste Cearense,Sobral
+2304806,142,Granjeiro,21.77,0.0,3.74,52.74,0.0,4951,13601.41,-0.181,67463,Sul Cearense,Caririaçu
+2305100,143,Guaramiranga,21.61,0.23,7.73,55.13,0.28,5833,18012.72,0.241,104816,Norte Cearense,Baturité
+2302909,144,Capistrano,21.56,3.42,2.98,55.93,1.18,17828,12755.69,0.383,226541,Norte Cearense,Baturité
+2310407,145,Paramoti,21.54,1.45,3.26,46.83,0.52,10399,13065.44,-1.225,137553,Norte Cearense,Canindé
+2306306,145,Itapajé,21.54,11.73,5.1,53.48,5.0,49061,15106.41,-0.051,741513,Norte Cearense,Uruburetama
+2307635,147,Madalena,21.44,3.26,2.74,51.9,1.1,17207,12493.98,-0.33,215696,Sertões Cearenses,Sertão de Quixeramobim
+2300507,148,Alcântaras,21.4,1.83,0.34,57.62,0.36,11834,9838.61,0.681,115643,Noroeste Cearense,Meruoca
+2311207,149,Potengi,21.34,1.02,3.7,44.89,0.4,8786,13553.78,-1.568,120981,Sul Cearense,Chapada do Araripe
+2306553,150,Itarema,21.31,10.98,5.59,63.15,4.78,46219,15642.03,1.658,711165,Noroeste Cearense,Litoral de Camocim e Acaraú
+2306504,151,Itapiúna,21.26,3.52,2.06,51.9,1.09,18168,11740.13,-0.329,213999,Norte Cearense,Baturité
+2312106,151,Santana do Cariri,21.26,3.31,1.39,53.93,0.92,17393,10995.92,0.029,191197,Sul Cearense,Cariri
+2312007,153,Santana do Acaraú,21.25,7.25,1.38,56.86,2.11,32218,10991.23,0.546,352192,Noroeste Cearense,Sobral
+2301950,154,Barreira,21.14,4.96,2.65,59.58,1.65,23591,12395.4,1.028,289445,Norte Cearense,Chorozinho
+2300101,155,Abaiara,21.11,1.41,4.08,52.45,0.57,10258,13978.8,-0.233,143730,Sul Cearense,Brejo Santo
+2301307,156,Araripe,21.09,4.05,3.03,52.17,1.42,20166,12815.51,-0.282,259168,Sul Cearense,Chapada do Araripe
+2313906,157,Uruoca,21.08,2.5,7.6,58.77,1.39,14369,17870.81,0.885,254534,Noroeste Cearense,Coreaú
+2304608,158,General Sampaio,21.02,0.53,4.16,54.58,0.22,6934,14067.88,0.144,97406,Norte Cearense,Médio Curu
+2308005,159,Massapê,20.96,9.33,2.47,59.53,3.09,40037,12192.62,1.019,483230,Noroeste Cearense,Sobral
+2310605,160,Penaforte,20.83,1.18,5.95,59.54,0.61,9403,16039.21,1.021,149293,Sul Cearense,Brejo Santo
+2312601,161,São Luís do Curu,20.82,1.56,4.72,46.33,0.69,10818,14686.83,-1.314,160997,Norte Cearense,Médio Curu
+2309201,162,Nova Olinda,20.77,2.97,3.16,59.65,1.03,16126,12959.84,1.04,206839,Sul Cearense,Cariri
+2301406,163,Aratuba,20.68,1.71,6.52,50.65,0.92,11396,16672.92,-0.55,191055,Norte Cearense,Baturité
+2309805,164,Pacoti,20.52,1.72,5.3,51.79,0.8,11402,15327.65,-0.35,175379,Norte Cearense,Baturité
+2302057,165,Barroquinha,20.36,2.68,1.69,55.32,0.76,15018,11334.58,0.274,169758,Noroeste Cearense,Litoral de Camocim e Acaraú
+2310100,165,Palmácia,20.36,1.39,3.8,44.46,0.55,10169,13663.22,-1.644,141264,Norte Cearense,Baturité
+2304004,167,Coreaú,20.08,4.37,2.64,52.66,1.47,21396,12385.44,-0.196,265519,Noroeste Cearense,Coreaú
+2303907,168,Chaval,19.94,2.09,1.42,54.25,0.55,12816,11027.8,0.086,141211,Noroeste Cearense,Litoral de Camocim e Acaraú
+2308906,169,Morrinhos,19.84,5.03,0.64,60.28,1.28,23880,10165.83,1.152,239995,Noroeste Cearense,Litoral de Camocim e Acaraú
+2311959,170,Salitre,19.76,3.31,3.12,59.06,1.15,17381,12914.0,0.935,222379,Sul Cearense,Chapada do Araripe
+2312809,171,Senador Sá,19.74,0.7,1.34,58.43,0.11,7581,10941.61,0.825,82270,Noroeste Cearense,Sobral
+2303956,172,Chorozinho,19.58,4.23,3.15,56.14,1.49,20850,12944.47,0.419,268766,Norte Cearense,Chorozinho
+2308377,173,Miraíma,19.44,2.65,0.13,60.52,0.55,14912,9599.76,1.194,141462,Noroeste Cearense,Sobral
+2307908,174,Martinópole,19.32,1.7,1.55,58.5,0.43,11326,11170.94,0.837,125472,Noroeste Cearense,Litoral de Camocim e Acaraú
+2313351,175,Tejuçuoca,19.3,3.38,0.39,55.02,0.79,17665,9891.58,0.221,174349,Norte Cearense,Médio Curu
+2304954,176,Guaiúba,19.12,5.39,2.82,56.97,1.84,25227,12578.11,0.566,315522,Metropolitana de Fortaleza,Fortaleza
+2308807,177,Moraújo,19.07,0.96,0.59,56.49,0.14,8557,10106.86,0.481,86070,Noroeste Cearense,Coreaú
+2306108,178,Irauçuba,19.02,5.33,1.37,58.93,1.52,24977,10974.18,0.913,271622,Noroeste Cearense,Sobral
+2303006,179,Caridade,18.6,2.95,2.99,41.32,1.06,16058,12773.49,-2.199,209728,Norte Cearense,Canindé
+2313757,180,Umirim,18.28,3.39,2.14,50.49,1.06,17701,11832.85,-0.579,210672,Norte Cearense,Uruburetama
+2307809,181,Marco,17.93,5.94,6.59,58.34,2.87,27283,16757.94,0.809,453537,Noroeste Cearense,Litoral de Camocim e Acaraú
+2300150,182,Acarape,17.48,2.51,5.38,56.45,1.14,14374,15411.3,0.475,220474,Norte Cearense,Baturité
+2303600,183,Catarina,16.5,0.99,5.79,0.0,0.63,8667,15867.08,-9.502,151959,Sertões Cearenses,Sertão de Inhamuns

@@ -1,11 +1,23 @@
+# Segredos (nunca no GitHub)
 .env
+.streamlit/secrets.toml
+bloco.txt
+
+# Ambiente e cache do Python
 .venv/
+venv/
 __pycache__/
 *.pyc
-.streamlit/secrets.toml
-*.csv
-.DS_Store
-bloco.txt
-dados_radar.xlsx
 
+# Arquivos gerados na raiz do projeto
+/*.csv
+/dados_radar.xlsx
 *.bak*
+.DS_Store
+Thumbs.db
+
+# A base de dados trabalhada (base_dados/) FICA no repositório: CSVs, SQL, planilha e malha.
+
+# Pacotes e saídas locais
+*.zip
+Claude outputs/
