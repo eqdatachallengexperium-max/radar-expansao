@@ -12,7 +12,7 @@
     },
     {
       "parameters": {
-        "command": "cd CAMINHO_DO_PROJETO && .venv\\Scripts\\python -m src.ingestao.rodar_tudo"
+        "command": "cd /d \"C:\\Engenharia de Dados\\radar-expansao\" && \"%USERPROFILE%\\venv-radar\\Scripts\\python\" -m src.ingestao.rodar_tudo"
       },
       "name": "1. Buscar dados (bronze)",
       "type": "n8n-nodes-base.executeCommand",
@@ -21,7 +21,7 @@
     },
     {
       "parameters": {
-        "command": "cd CAMINHO_DO_PROJETO && .venv\\Scripts\\python -m src.transformacao.bronze_para_silver"
+        "command": "cd /d \"C:\\Engenharia de Dados\\radar-expansao\" && \"%USERPROFILE%\\venv-radar\\Scripts\\python\" -m src.transformacao.bronze_para_silver"
       },
       "name": "2. Tratar dados (silver)",
       "type": "n8n-nodes-base.executeCommand",
@@ -30,7 +30,7 @@
     },
     {
       "parameters": {
-        "command": "cd CAMINHO_DO_PROJETO && .venv\\Scripts\\python -m src.transformacao.executar_sql src/transformacao/sql/04_cria_gold.sql"
+        "command": "cd /d \"C:\\Engenharia de Dados\\radar-expansao\" && \"%USERPROFILE%\\venv-radar\\Scripts\\python\" -m src.transformacao.executar_sql src/transformacao/sql/04_cria_gold.sql"
       },
       "name": "3. Recalcular ranking (gold)",
       "type": "n8n-nodes-base.executeCommand",
