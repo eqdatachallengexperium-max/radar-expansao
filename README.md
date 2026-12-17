@@ -5,7 +5,7 @@ Pergunta: **onde abrir as próximas 5 unidades no Ceará?**
 
 O projeto busca dados públicos (IBGE e Banco Central), organiza em um banco de dados e mostra um **ranking de municípios** em um painel, com um cenário econômico para ajudar a decidir o momento da expansão.
 
-> Link do painel: _(preencher depois do deploy no Streamlit Cloud)_
+> Link do painel: https://radar-expansao-ktpja6ap3ufajdn72jzwn2.streamlit.app
 
 ## Como funciona (4 passos)
 1. **Busca** os dados nas APIs públicas e guarda **exatamente como vieram** (camada **bronze**).
