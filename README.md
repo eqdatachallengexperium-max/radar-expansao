@@ -7,6 +7,24 @@ O projeto busca dados públicos (IBGE e Banco Central), organiza em um banco de 
 
 > Link do painel: https://radar-expansao-ktpja6ap3ufajdn72jzwn2.streamlit.app
 
+## Telas do painel
+
+**Início**
+
+![Início](prints/inicio.png)
+
+**Ranking municipal**
+
+![Ranking](prints/ranking.png)
+
+**Município**
+
+![Município](prints/cidade.png)
+
+**Cenário macroeconômico**
+
+![Economia](prints/economia.png)
+
 ## Como funciona (4 passos)
 1. **Busca** os dados nas APIs públicas e guarda **exatamente como vieram** (camada **bronze**).
 2. **Trata** os dados e organiza em tabelas limpas (camada **silver**).
