@@ -10,4 +10,6 @@
 
 **Entrega da IA:** explicação das camadas comparando com uma cozinha e o passo a passo para ver as tabelas no Supabase.
 
-**Ajustes meus:** _(completar: o que conferi nas tabelas)_
+**Ajustes meus:**
+- Conferi no Supabase que cada camada tem as suas tabelas e que a bronze guarda a resposta das APIs exatamente como veio.
+- Conferi que a ingestão pode rodar de novo sem duplicar: o que já está na bronze é pulado, e cada execução fica registrada em `bronze.log_execucao`.

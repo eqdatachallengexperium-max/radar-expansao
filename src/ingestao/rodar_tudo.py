@@ -172,6 +172,7 @@ def por_ano(par: dict):
 
 
 def main():
+    houve_erro = False
     with conectar() as con:
         for fonte, lista in (("IBGE", lista_ibge()), ("BCB", lista_bcb(con))):
             print(f"\n== {fonte}")
@@ -190,12 +191,15 @@ def main():
                 contagem[resultado] += 1
                 print(f"  {resultado:7} {json.dumps(par, ensure_ascii=False)[:100]}")
             status = "ok" if contagem["erro"] == 0 else "erro"
+            houve_erro = houve_erro or status == "erro"
             con.execute(
                 "insert into bronze.log_execucao (fonte, linhas_inseridas, status, mensagem) values (%s, %s, %s, %s)",
                 (fonte, contagem["novo"], status, json.dumps(contagem)),
             )
             con.commit()
             print(f"  resumo {fonte}: {contagem}")
+    if houve_erro:
+        raise SystemExit("Ingestão terminou com erro em alguma chamada (veja bronze.log_execucao).")
 
 
 if __name__ == "__main__":

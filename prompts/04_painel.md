@@ -15,6 +15,6 @@
 
 **Entrega da IA:** botões menores, mesma letra nos quadros e lista de regiões com fundo branco.
 
-**Ajustes meus:** _(rascunho para revisar)_
+**Ajustes meus:**
 - Preferi o visual anterior ao painel refeito em 3 abas.
 - Pedi correções de botões, letras e da lista de regiões.

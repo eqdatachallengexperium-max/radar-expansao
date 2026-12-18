@@ -152,7 +152,14 @@ No GitHub:
 - **Streamlit Cloud** (opcional): em [share.streamlit.io](https://share.streamlit.io), crie um app apontando para `src/app/app.py` e cole o conteúdo do `.streamlit/secrets.toml.example` (com a sua conexão) em *Secrets*.
 
 ## Atualização automática (n8n)
-O arquivo [`n8n/radar_expansao.json`](n8n/radar_expansao.json) é um fluxo que roda toda segunda-feira de manhã: busca os dados, atualiza a silver e recalcula a gold. Importe no n8n e troque `CAMINHO_DO_PROJETO` pelo caminho da pasta.
+O arquivo [`n8n/radar_expansao.json`](n8n/radar_expansao.json) é um fluxo que roda toda segunda-feira, às 6h: busca só os dados novos (bronze), atualiza a silver e recalcula a gold. Cada execução é registrada em `bronze.log_execucao`. Se uma etapa falhar, o fluxo para e envia um e-mail de aviso.
+
+Como usar (Windows):
+1. Inicie o n8n liberando o bloco de comandos: `set NODES_EXCLUDE=[]` e depois `n8n start`.
+2. Em http://localhost:5678, crie um workflow e use **Import from file** com `n8n/radar_expansao.json`.
+3. Confira o caminho da pasta do projeto e do Python (`venv-radar`) nos três blocos de comando.
+4. No bloco **Avisar erro por e-mail**, escolha sua credencial do Gmail e o destinatário.
+5. Teste com **Execute workflow** e, para ativar a rotina semanal, clique em **Publish**. O n8n precisa estar aberto e o computador ligado na segunda-feira.
 
 ## Limitações
 - O PIB dos municípios mais recente é de 2023 (o IBGE publica com cerca de 2 anos de atraso).

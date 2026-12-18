@@ -3,12 +3,25 @@
   "nodes": [
     {
       "parameters": {
-        "rule": { "interval": [ { "field": "weeks", "triggerAtDay": [1], "triggerAtHour": 6 } ] }
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 6
+            }
+          ]
+        }
       },
       "name": "Toda segunda, 6h",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [0, 0]
+      "position": [
+        0,
+        0
+      ]
     },
     {
       "parameters": {
@@ -17,7 +30,11 @@
       "name": "1. Buscar dados (bronze)",
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
-      "position": [260, 0]
+      "position": [
+        260,
+        0
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -26,7 +43,11 @@
       "name": "2. Tratar dados (silver)",
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
-      "position": [520, 0]
+      "position": [
+        520,
+        0
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -35,13 +56,94 @@
       "name": "3. Recalcular ranking (gold)",
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
-      "position": [780, 0]
+      "position": [
+        780,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "geovanacosta0326@gmail.com",
+        "subject": "Radar de Expansão: erro na atualização semanal",
+        "emailType": "text",
+        "message": "=A atualização semanal do Radar falhou e o fluxo foi interrompido.\n\nDetalhe do erro:\n{{ $json.error || JSON.stringify($json) }}\n\nConfira também a tabela bronze.log_execucao.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Avisar erro por e-mail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        520,
+        260
+      ]
     }
   ],
   "connections": {
-    "Toda segunda, 6h": { "main": [ [ { "node": "1. Buscar dados (bronze)", "type": "main", "index": 0 } ] ] },
-    "1. Buscar dados (bronze)": { "main": [ [ { "node": "2. Tratar dados (silver)", "type": "main", "index": 0 } ] ] },
-    "2. Tratar dados (silver)": { "main": [ [ { "node": "3. Recalcular ranking (gold)", "type": "main", "index": 0 } ] ] }
+    "Toda segunda, 6h": {
+      "main": [
+        [
+          {
+            "node": "1. Buscar dados (bronze)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Buscar dados (bronze)": {
+      "main": [
+        [
+          {
+            "node": "2. Tratar dados (silver)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar erro por e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Tratar dados (silver)": {
+      "main": [
+        [
+          {
+            "node": "3. Recalcular ranking (gold)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar erro por e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Recalcular ranking (gold)": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Avisar erro por e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo"
+  }
 }

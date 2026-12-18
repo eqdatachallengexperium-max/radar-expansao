@@ -10,6 +10,6 @@
 - Comparar população antes e depois do Censo 2022 distorce o crescimento; usar 2024 → 2026.
 - Valores vêm como texto e precisam de conversão na silver.
 
-**Ajustes meus:** _(rascunho para revisar)_
+**Ajustes meus:**
 - A tabela 7060 só tem IPCA a partir de 2020; para 2015 a 2019 passou a ser usada a série 1737.
-- _(completar: o que eu conferi nas respostas das APIs)_
+- Conferi nas respostas reais (Fortaleza e Caucaia) que os valores vêm como texto, que não existe população de 2022 e 2023 e que o PIB só vai até 2023. Por isso a silver converte os tipos e a gold usa o PIB de 2023 com a população de 2024.
