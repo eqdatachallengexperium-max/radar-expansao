@@ -3,7 +3,7 @@
 ## ▶️ [VER A APRESENTAÇÃO (clique aqui)](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2Feqdatachallengexperium-max%2Fradar-expansao%2Fmain%2Fapresentacao.ppsx)
 
 Cliente: rede de farmácias com sede em Fortaleza (CE).
-Pergunta: **onde abrir as próximas 5 unidades no Ceará?**
+Pergunta: **onde abrir as próximas 5 unidades no Brasil?** O painel cobre os 27 estados: dá para escolher a região, um ou mais estados e comparar as cidades.
 
 O projeto busca dados públicos (IBGE e Banco Central), organiza em um banco de dados e mostra um **ranking de municípios** em um painel, com um cenário econômico para ajudar a decidir o momento da expansão.
 
@@ -46,10 +46,13 @@ IBGE / Banco Central  →  bronze  →  silver  →  gold  →  painel (Streamli
 
 Banco de dados: PostgreSQL no Supabase, com os schemas `bronze`, `silver` e `gold`.
 
+### Como a ingestão respeita o limite da API do IBGE
+O IBGE derruba a resposta quando se pede muito de uma vez. Por isso o Radar **nunca pede tudo numa chamada só**. Cada chamada traz **uma variável e um período**: um ano de população (agregado 6579), um ano de PIB (5938), o Censo 2022 de idosos (9514) e um mês de cada índice de preços (IPCA e INPC). Os 5.570 municípios vêm juntos (`N6[all]`) porque, para um único ano e uma única variável, a resposta cabe no limite. Se alguma chamada falhar, o script espera e tenta de novo, uma por vez, e registra o erro em `bronze.log_execucao`. Para o Banco Central, as datas são obrigatórias e cada chamada cobre no máximo 10 anos; a carga seguinte pede só o período depois da última data já guardada.
+
 ## Fontes de dados
 | Dado | Fonte |
 |---|---|
-| Municípios do Ceará, população (estimativas 2012–2021 e 2024–2026) | IBGE |
+| Municípios do Brasil (5.570, com estado e região), população (estimativas 2012–2021 e 2024–2026) | IBGE |
 | PIB dos municípios (2010–2023) | IBGE |
 | Pessoas com 65 anos ou mais (Censo 2022) | IBGE |
 | IPCA, IPCA por grupo e INPC | IBGE |
@@ -57,7 +60,7 @@ Banco de dados: PostgreSQL no Supabase, com os schemas `bronze`, `silver` e `gol
 | Matrículas e escolas (Censo Escolar, MEC/INEP) | IBGE (pesquisa Cidades) |
 
 ## Como o ranking é calculado
-Cada município recebe uma nota de 0 a 100 em cinco critérios. O melhor do estado em cada critério ganha 100 e o pior ganha 0. A nota final é a média ponderada.
+Cada município recebe uma nota de 0 a 100 em cinco critérios. Em cada critério, a nota é a posição do município entre todos os do Brasil (percentil): 80 significa que ele está melhor que 80% dos municípios. Assim dá para comparar cidades de estados diferentes, e uma cidade muito grande não estica a escala das outras. A nota final é a média ponderada.
 
 | Critério | Peso padrão |
 |---|---|
@@ -154,6 +157,8 @@ No GitHub:
 ## Atualização automática (n8n)
 O arquivo [`n8n/radar_expansao.json`](n8n/radar_expansao.json) é um fluxo que roda toda segunda-feira, às 6h: busca só os dados novos (bronze), atualiza a silver e recalcula a gold. Cada execução é registrada em `bronze.log_execucao`. Se uma etapa falhar, o fluxo para e envia um e-mail de aviso.
 
+**Como o fluxo sabe se há dado novo:** a ingestão (primeiro bloco) é quem confere isso, a cada execução. Ela pergunta ao IBGE quais períodos existem hoje (`/agregados/{tabela}/periodos`) e, para o Banco Central, consulta no banco a última data já salva. Cada chamada (endpoint mais parâmetros) que já está na bronze é **pulada**; só o que é novo é buscado. Se não há nada novo, a silver e a gold são recalculadas com os mesmos dados e o resultado não muda.
+
 Como usar (Windows):
 1. Inicie o n8n liberando o bloco de comandos: `set NODES_EXCLUDE=[]` e depois `n8n start`.
 2. Em http://localhost:5678, crie um workflow e use **Import from file** com `n8n/radar_expansao.json`.
@@ -167,8 +172,44 @@ Como usar (Windows):
 - **O ranking não mede a concorrência** (quantas farmácias já existem) nem a renda real das famílias.
 - É uma ferramenta de apoio, e não substitui a visita ao local e a análise do ponto comercial.
 
+## Expansão para o Brasil
+O projeto começou só com o Ceará e foi ampliado para o país inteiro, sem mudar o painel:
+- **Dados:** a ingestão busca os 5.570 municípios (`N6[all]`), com estado e região. A gold ganhou `uf`, `estado`, `regiao`, `capital` e `posicao_uf`.
+- **Painel:** os filtros são **Região do Brasil**, **Estado** (um ou mais, para comparar) e **Mesorregião**. Com mais de um estado, o nome da cidade aparece com a sigla, como "Natal (RN)".
+- **Nota:** posição percentual entre todos os municípios elegíveis do Brasil. Como a escala é a mesma para o país, dá para comparar cidades de estados diferentes, por exemplo Ceará e Rio Grande do Norte.
+- **Capitais:** entram no ranking e ficam marcadas na coluna `capital`. Só Fortaleza fica fora, porque a rede já atua lá.
+- **Escolas:** o Censo Escolar foi retirado do pipeline, porque o foco é farmácia.
+- **`base_dados/`:** é a cópia de entrega, só do Ceará. Para ter o Brasil inteiro, rode a ingestão, a silver e a gold.
+
 ## Documentos
 [`prd.md`](prd.md) · [`spec.md`](spec.md) · [`agents.md`](agents.md) · [`prompts/`](prompts/)
 
 ## Como eu usei IA neste projeto
-_(Preencher com as suas palavras: o que você pediu, o que a IA sugeriu, o que você conferiu e o que mudou por decisão sua.)_
+Usei um LLM (Claude, da Anthropic) como parceiro de desenvolvimento, em conversas passo a passo. Eu defini o cliente, a pergunta e as decisões; o LLM ajudou a escrever, explicar e acelerar. O registro dos prompts está em [`prompts/`](prompts/): um arquivo por etapa, com o prompt, o que a IA entregou e os meus ajustes. A IA guardou uma cópia `.bak_*` de cada arquivo antes de alterá-lo.
+
+**Onde o LLM ajudou**
+- **Planejamento:** primeiro rascunho do `prd.md`, do `spec.md` e do `agents.md`, que eu li e ajustei para o meu projeto.
+- **Exploração das APIs:** entender o formato do JSON do IBGE e as séries do Banco Central (limites, valores ausentes, períodos).
+- **Código:** scripts de ingestão (bronze), transformação (silver), SQL da gold e o painel Streamlit.
+- **Automação:** montagem do fluxo semanal no n8n, com aviso de erro por e-mail.
+- **Expansão para o Brasil:** adaptar a ingestão (todos os municípios, `N6[all]`), a silver, a gold (estado, região e capital), o painel (filtros de região e estado) e os textos.
+- **Entrega:** textos do README e a apresentação de 6 slides.
+
+**O que eu conferi e decidi sozinha**
+- Escolhi o cliente (rede de farmácias), comecei pelo Ceará (base menor), depois ampliei para o Brasil inteiro, e deixei Fortaleza fora do ranking, porque a rede já atua lá.
+- Quis poder comparar estados, por exemplo Ceará e Rio Grande do Norte, e pedi as regiões do Brasil no topo dos filtros.
+- Mantive o foco em farmácia e pedi para tirar os dados de escolas.
+- Defini os critérios e os pesos do ranking, e testei os resultados no painel.
+- Rodei cada etapa no meu terminal e conferi a saída: as contagens da silver (5.570 municípios e 27 estados) e o Top 10 da gold.
+- Configurei meu próprio banco no Supabase, com usuários separados (um de escrita e um só de leitura para o painel).
+- Mantive o visual do painel que eu queria, pedindo só o que faltava.
+- Fiz eu mesma os commits e o `git push`, e nunca coloquei chaves no código (`.env` fica fora do GitHub).
+
+**Onde precisei corrigir o LLM**
+- A IA tirou todas as capitais do ranking. Corrigi: só Fortaleza fica fora, porque a rede já atua lá; as outras capitais podem ser bons mercados.
+- O painel mostrava um estado por vez e não dava para comparar Ceará e Rio Grande do Norte. Pedi o filtro com mais de um estado.
+- O primeiro ranking do Brasil colocava São Paulo à frente de cidades pequenas de petróleo, porque a escala min-max era esticada pelos extremos. Perguntei como resolver, e a IA propôs a nota por posição percentual, que aceitei.
+- Textos do painel, do README e da apresentação ainda falavam só do Ceará. Pedi para revisar tudo.
+- Os demais ajustes estão anotados em cada arquivo de `prompts/`, na parte "Ajustes meus".
+
+**Aprendizado:** o LLM acelera, mas erra e não vê o meu banco nem o meu painel. Por isso li cada entrega, rodei o pipeline do início ao fim, conferi os números e as saídas de cada etapa antes de aceitar.

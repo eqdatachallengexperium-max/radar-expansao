@@ -82,24 +82,22 @@ def periodos_disponiveis(agregado: int, reserva: list) -> list:
 
 def lista_ibge():
     """Todas as chamadas do IBGE: (endpoint, parametros, url, query)."""
-    ep = f"{IBGE}/api/v1/localidades/estados/23/municipios"
-    yield ep, {"uf": 23}, ep, None
-    _, lista_mun = pegar(ep)  # códigos dos municípios, usados na consulta do Censo Escolar
-    codigos = [str(m["id"]) for m in (lista_mun or [])]
+    ep = f"{IBGE}/api/v1/localidades/municipios"  # Brasil inteiro (5.570 municípios, com UF e região)
+    yield ep, {"escopo": "brasil"}, ep, None
 
     for ano in [a for a in periodos_disponiveis(6579, ANOS_POPULACAO) if a >= ANOS_POPULACAO[0]]:
         ep = f"{IBGE}/api/v3/agregados/6579/variaveis/9324"
-        par = {"periodo": str(ano), "variavel": 9324, "localidades": "N6[N3[23]]"}
-        yield ep, par, f"{IBGE}/api/v3/agregados/6579/periodos/{ano}/variaveis/9324", {"localidades": "N6[N3[23]]"}
+        par = {"periodo": str(ano), "variavel": 9324, "localidades": "N6[all]"}
+        yield ep, par, f"{IBGE}/api/v3/agregados/6579/periodos/{ano}/variaveis/9324", {"localidades": "N6[all]"}
 
     for ano in [a for a in periodos_disponiveis(5938, ANOS_PIB) if a >= ANOS_PIB[0]]:
         ep = f"{IBGE}/api/v3/agregados/5938/variaveis/37"
-        par = {"periodo": str(ano), "variavel": 37, "localidades": "N6[N3[23]]"}
-        yield ep, par, f"{IBGE}/api/v3/agregados/5938/periodos/{ano}/variaveis/37", {"localidades": "N6[N3[23]]"}
+        par = {"periodo": str(ano), "variavel": 37, "localidades": "N6[all]"}
+        yield ep, par, f"{IBGE}/api/v3/agregados/5938/periodos/{ano}/variaveis/37", {"localidades": "N6[all]"}
 
     ep = f"{IBGE}/api/v3/agregados/9514/variaveis/93"
-    par = {"periodo": "2022", "variavel": 93, "localidades": "N6[N3[23]]", "classificacao": CLASSIF_IDADE}
-    yield ep, par, f"{IBGE}/api/v3/agregados/9514/periodos/2022/variaveis/93", {"localidades": "N6[N3[23]]", "classificacao": CLASSIF_IDADE}
+    par = {"periodo": "2022", "variavel": 93, "localidades": "N6[all]", "classificacao": CLASSIF_IDADE}
+    yield ep, par, f"{IBGE}/api/v3/agregados/9514/periodos/2022/variaveis/93", {"localidades": "N6[all]", "classificacao": CLASSIF_IDADE}
 
     hoje = date.today()
     mes_anterior = hoje.year * 100 + max(hoje.month - 1, 1)  # reserva: o IPCA do mês corrente ainda não saiu
@@ -123,13 +121,6 @@ def lista_ibge():
         ep_n = f"{IBGE}/api/v3/agregados/7063/variaveis/44"
         par_n = {"periodo": periodo, "variavel": 44, "localidades": "N1[all]", "classificacao": "315[7169]"}
         yield ep_n, par_n, f"{IBGE}/api/v3/agregados/7063/periodos/{periodo}/variaveis/44", {"localidades": "N1[all]", "classificacao": "315[7169]"}
-
-    # Censo Escolar (MEC/INEP) republicado pelo IBGE: matrículas e escolas de ensino fundamental e médio, 2008 a 2025
-    if codigos:
-        inds = "5908|5913|5950|5955"
-        ep = f"{IBGE}/api/v1/pesquisas/13/indicadores/{inds}/resultados"
-        par = {"indicadores": inds, "localidades": "municípios do CE", "qtd": len(codigos)}
-        yield ep, par, f"{ep}/{'|'.join(codigos)}", None
 
 
 def ultima_data_bcb(con, indicador: str):

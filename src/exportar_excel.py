@@ -19,10 +19,6 @@ ABAS = {
     "Selic e dolar (mensal)": "select * from gold.contexto_macro order by ano_mes",
     "Selic e dolar (diario)": "select data, indicador, valor from silver.fato_macro_diario order by data, indicador",
     "IPCA mensal": "select ano_mes, variacao_pct from silver.fato_ipca_mensal order by ano_mes",
-    "Escolas e matriculas": """select nome as municipio, ano, matriculas_fundamental, matriculas_medio, escolas_fundamental, escolas_medio
-                               from gold.serie_municipio
-                               where matriculas_fundamental is not null or escolas_fundamental is not null
-                               order by nome, ano""",
     "Municipios": "select id_municipio, nome, mesorregiao, microrregiao from silver.dim_municipio order by nome",
 }
 

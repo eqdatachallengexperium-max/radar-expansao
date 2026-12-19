@@ -14,7 +14,8 @@ import streamlit as st
 import streamlit.components.v1 as components
 from dotenv import load_dotenv
 
-from painel_pharmageo import buscar_malha, montar_html
+from painel_pharmageo import buscar_malhas, montar_html, preposicao_uf, referencia_nacional
+from analise_ia import MODELO as _MODELO_IA, gerar_analise
 
 st.set_page_config(page_title="Radar de Expansão — PharmaGeo BI", page_icon="📍", layout="wide")
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
@@ -523,7 +524,7 @@ PAGINAS = {"Síntese executiva": ":material/dashboard:", "Cenário macroeconômi
            "Atratividade territorial": ":material/map:", "Ranking municipal": ":material/leaderboard:",
            "Município": ":material/location_city:", "Explorar os dados": ":material/search:", "Metodologia": ":material/menu_book:"}
 st.sidebar.markdown('<div class="marca"><div class="selo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#0B1410" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 7v5M9.5 9.5h5"/></svg></div>'
-                    '<div><b>Radar de Expansão</b><span>PharmaGeo BI · Ceará</span></div></div>', unsafe_allow_html=True)
+                    '<div><b>Radar de Expansão</b><span>PharmaGeo BI · Brasil</span></div></div>', unsafe_allow_html=True)
 if st.session_state.get("pagina") not in PAGINAS:
     st.session_state["pagina"] = next(iter(PAGINAS))
 
@@ -567,12 +568,42 @@ g.markdown(f'<div class="sb-info"><span>Soma dos pesos <b>{_soma}%</b></span>'
            unsafe_allow_html=True)
 
 g = _grupo("filtros", "Filtros")
-g.selectbox("Estado", ["Ceará"], help="Esta versão analisa só o Ceará, onde a rede atua.")
-_regiao = g.selectbox("Região do Ceará", ["Todas as regiões"] + sorted(ranking["mesorregiao"].dropna().unique()),
+if "id_uf" in indicadores.columns and "regiao" in indicadores.columns and indicadores["id_uf"].notna().any():
+    _ordem_reg = ["Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul"]
+    _regs_br = [r for r in _ordem_reg if r in set(indicadores["regiao"].dropna())]
+    _reg_br = g.selectbox("Região do Brasil", _regs_br, index=_regs_br.index("Nordeste") if "Nordeste" in _regs_br else 0,
+                          help="Escolha a região do país; o filtro abaixo mostra só os estados dela.")
+    _ufs = indicadores.loc[indicadores["regiao"] == _reg_br, ["id_uf", "estado", "uf"]].dropna().drop_duplicates().sort_values("estado")
+    _lista_ufs = _ufs["estado"].tolist()
+    _padrao_uf = ["Ceará"] if "Ceará" in _lista_ufs else _lista_ufs[:1]
+    _sel = g.multiselect("Estado", _lista_ufs, default=_padrao_uf,
+                         help="Escolha um ou mais estados para compará-los. As notas têm a mesma escala para o Brasil inteiro, então a comparação é justa.")
+    if not _sel:
+        _sel = _padrao_uf
+        g.caption("Escolha ao menos um estado. Mostrando " + ", ".join(_sel) + ".")
+    _sel_ufs = _ufs[_ufs["estado"].isin(_sel)]
+    _ids_uf = [int(x) for x in _sel_ufs["id_uf"]]
+    _id_uf = _ids_uf[0] if len(_ids_uf) == 1 else 0  # 0 = vários estados
+    _uf_nome = _sel_ufs["estado"].iloc[0] if len(_ids_uf) == 1 else ", ".join(_sel_ufs["uf"])
+    _ref_br = referencia_nacional(indicadores)  # escala nacional das notas (antes de filtrar os estados)
+    indicadores = indicadores[indicadores["id_uf"].isin(_ids_uf)].reset_index(drop=True)
+    if len(_ids_uf) > 1:  # com mais de um estado, a sigla evita confundir cidades de mesmo nome
+        indicadores["nome"] = indicadores["nome"] + " (" + indicadores["uf"] + ")"
+    _nome_por_id = dict(zip(indicadores["id_municipio"], indicadores["nome"]))
+    ranking = ranking[ranking["id_municipio"].isin(indicadores["id_municipio"])].reset_index(drop=True)
+    ranking["nome"] = ranking["id_municipio"].map(_nome_por_id)
+else:  # gold antiga (só Ceará)
+    _uf_nome, _id_uf, _ref_br, _ids_uf, _nome_por_id = "Ceará", 23, None, [23], {}
+    g.selectbox("Estado", ["Ceará"], help="A gold ainda não tem os outros estados: rode a ingestão do Brasil.")
+_em_uf, _de_uf = preposicao_uf(_uf_nome)
+_tem_ce = 23 in _ids_uf
+_txt_rm = "na Região Metropolitana de Fortaleza" if _id_uf == 23 else "em mesorregiões metropolitanas"
+_perto_cap = "perto de Fortaleza" if _id_uf == 23 else "em mesorregiões metropolitanas"
+_regiao = g.selectbox(f"Mesorregião {_de_uf}", ["Todas as regiões"] + sorted(ranking["mesorregiao"].dropna().unique()),
                      help="Filtra a Síntese e o Ranking. A posição continua sendo a do ranking geral.")
 regioes = [] if _regiao == "Todas as regiões" else [_regiao]
 so_medias = g.checkbox("Só cidades médias", value=True, help="População entre 50 mil e 500 mil habitantes (estimativa mais recente).")
-so_acima = g.checkbox("Só acima da mediana em PIB per capita", value=True, help="PIB per capita maior que a mediana dos municípios do Ceará.")
+so_acima = g.checkbox("Só acima da mediana em PIB per capita", value=True, help=f"PIB per capita maior que a mediana dos municípios {_de_uf}.")
 _opcoes_qtd = [5, 10, 20, 50, max(len(ranking), 51)]
 qtd = g.select_slider("Quantas cidades mostrar", options=_opcoes_qtd, value=10,
                       format_func=lambda v: "Todas" if v >= len(ranking) else str(v))
@@ -592,14 +623,14 @@ def painel(nome: str, altura: int) -> None:
         indicadores, macro,
         pesos={"pop": w_pop, "ppc": w_pc, "cres": w_cr, "pib": w_pib, "idosos": w_id},
         filtros={"porte": so_medias, "mediana": so_acima, "topn": "all" if qtd >= len(ranking) else str(qtd)},
-        geo=malha, painel=nome,
+        geo=malha, painel=nome, uf_id=_id_uf, uf_nome=_uf_nome, ref=_ref_br,
         cenario={"selic": selic_sim, "dolar": dolar_sim, "ipca": ipca_sim},
         limites={"fav": int(lim_fav), "att": int(min(lim_att, lim_fav - 1)), "ajuste": ajuste_macro}),
         height=altura, scrolling=True)
 
 soma = w_pop + w_pc + w_cr + w_pib + w_id
 
-_SUB = {"Síntese executiva": "Panorama estratégico dos municípios do Ceará",
+_SUB = {"Síntese executiva": f"Panorama estratégico dos municípios {_de_uf}",
         "Cenário macroeconômico": "O momento favorece investir?",
         "Atratividade territorial": "Onde estão os municípios mais atrativos",
         "Ranking municipal": "Municípios ordenados pelos cinco critérios",
@@ -624,15 +655,16 @@ _I_IDEIA = "M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.700.700 1 1.500 1 2.500h6c0
 _ICONE_PAGINA = {"Síntese executiva": _I_GRAF, "Ranking municipal": _I_TACA, "Município": _I_CIDADE, "Metodologia": _I_IDEIA}
 _RADAR_MINI = '''<svg class="radar mini" viewBox="0 0 220 220" aria-hidden="true">  <defs>    <radialGradient id="rfundo2" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#0B5A40"/><stop offset="100%" stop-color="#022E21"/></radialGradient>    <linearGradient id="rvarre2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#62B55A" stop-opacity="0"/><stop offset="100%" stop-color="#62B55A" stop-opacity=".75"/></linearGradient>  </defs>  <circle cx="110" cy="110" r="104" fill="url(#rfundo2)" stroke="#62B55A" stroke-opacity=".7" stroke-width="1.5"/>  <g fill="none" stroke="#62B55A" stroke-opacity=".35" stroke-width="1">    <circle cx="110" cy="110" r="80"/><circle cx="110" cy="110" r="56"/><circle cx="110" cy="110" r="32"/>    <path d="M110 6V214M6 110H214M36.5 36.5L183.5 183.5M183.5 36.5L36.5 183.5" stroke-opacity=".18"/>  </g>  <g fill="#62B55A" fill-opacity=".55" font-size="7" font-family="'Plus Jakarta Sans', sans-serif" text-anchor="middle">    <text x="110" y="16">N</text><text x="110" y="210">S</text><text x="206" y="113">L</text><text x="14" y="113">O</text>  </g>  <g class="varre"><path d="M110 110 L110 6 A104 104 0 0 1 183.5 36.5 Z" fill="url(#rvarre2)"/><line x1="110" y1="110" x2="183.5" y2="36.5" stroke="#9BE08F" stroke-width="1.5"/></g>  <g fill="#B9F2A8">    <circle class="blip b1" cx="146" cy="66" r="3.2"/><circle class="blip b2" cx="72" cy="88" r="2.6"/>    <circle class="blip b3" cx="134" cy="150" r="3"/><circle class="blip b4" cx="88" cy="160" r="2.4"/><circle class="blip b5" cx="166" cy="118" r="2.6"/>  </g>  <circle cx="110" cy="110" r="3" fill="#B9F2A8"/></svg>'''
 
+_chip_fort = '<span class="chip">Sem Fortaleza: a rede já está lá</span>' if _tem_ce else ''
 if pagina == "Síntese executiva":
     st.markdown(f"""
 <div class="hero"><div class="texto">
   <div class="kicker">Relatório de inteligência · Varejo farmacêutico</div>
   <h1>Radar de Expansão <b>· PharmaGeo BI</b></h1>
-  <p>Onde abrir as próximas farmácias no Ceará, e se agora é uma boa hora para investir.</p>
+  <p>Onde abrir as próximas farmácias {_em_uf}, e se agora é uma boa hora para investir.</p>
   <span class="chip">{len(ranking)} cidades comparadas</span>
   <span class="chip">Dados do IBGE e do Banco Central</span>
-  <span class="chip">Sem Fortaleza: a rede já está lá</span>
+  {_chip_fort}
   <div class="credito">Foto de fundo: Unsplash</div>
 </div>
 <svg class="radar" viewBox="0 0 220 220" aria-hidden="true">  <defs>    <radialGradient id="rfundo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#0B5A40"/><stop offset="100%" stop-color="#022E21"/></radialGradient>    <linearGradient id="rvarre" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#62B55A" stop-opacity="0"/><stop offset="100%" stop-color="#62B55A" stop-opacity=".75"/></linearGradient>  </defs>  <circle cx="110" cy="110" r="104" fill="url(#rfundo)" stroke="#62B55A" stroke-opacity=".7" stroke-width="1.5"/>  <g fill="none" stroke="#62B55A" stroke-opacity=".35" stroke-width="1">    <circle cx="110" cy="110" r="80"/><circle cx="110" cy="110" r="56"/><circle cx="110" cy="110" r="32"/>    <path d="M110 6V214M6 110H214M36.5 36.5L183.5 183.5M183.5 36.5L36.5 183.5" stroke-opacity=".18"/>  </g>  <g fill="#62B55A" fill-opacity=".55" font-size="7" font-family="'Plus Jakarta Sans', sans-serif" text-anchor="middle">    <text x="110" y="16">N</text><text x="110" y="210">S</text><text x="206" y="113">L</text><text x="14" y="113">O</text>  </g>  <g class="varre"><path d="M110 110 L110 6 A104 104 0 0 1 183.5 36.5 Z" fill="url(#rvarre)"/><line x1="110" y1="110" x2="183.5" y2="36.5" stroke="#9BE08F" stroke-width="1.5"/></g>  <g fill="#B9F2A8">    <circle class="blip b1" cx="146" cy="66" r="3.2"/><circle class="blip b2" cx="72" cy="88" r="2.6"/>    <circle class="blip b3" cx="134" cy="150" r="3"/><circle class="blip b4" cx="88" cy="160" r="2.4"/><circle class="blip b5" cx="166" cy="118" r="2.6"/>  </g>  <circle cx="110" cy="110" r="3" fill="#B9F2A8"/></svg>
@@ -739,15 +771,15 @@ def ranking_cartoes(todos, top):
             fig.add_vline(x=media, line_dash="dash", line_color="#C8930F")
             fig.update_layout(height=320, margin=dict(l=10, r=40, t=10, b=10), xaxis=dict(visible=False, range=[0, float(reg["nota"].max()) * 1.15]))
             st.plotly_chart(fig, use_container_width=True)
-            st.caption(f"Média de todos os municípios do ranking no Ceará: {decimal(media, 1)} (linha tracejada).")
+            st.caption(f"Média de todos os municípios do ranking {_em_uf}: {decimal(media, 1)} (linha tracejada).")
     with dir_:
         with st.container(border=True, key="bloco_ins", height="stretch"):
             lider = top.iloc[0]
             pop_ce = indicadores["populacao"].sum()
             itens = [(_I_TACA, "Líder", f'{html.escape(str(lider["nome"]))} está na frente, com {decimal(lider["nota"], 1)} pontos.'),
-                     (_I_DINHEIRO, "Poder de compra", f'O PIB per capita médio do top {len(top)} é R$ {inteiro(top["pib_per_capita"].mean())}; a mediana do estado é R$ {inteiro(indicadores["pib_per_capita"].median())}.'),
-                     (_I_PESSOAS, "Mercado", f'Juntas, essas cidades têm {decimal(100 * top["populacao"].sum() / pop_ce, 1)}% da população do Ceará.'),
-                     (_I_CIDADE, "Localização", f'{int(top["mesorregiao"].str.contains("Metropolitana").sum())} das {len(top)} ficam na Região Metropolitana de Fortaleza.')]
+                     (_I_DINHEIRO, "Poder de compra", f'O PIB per capita médio do top {len(top)} é R$ {inteiro(top["pib_per_capita"].mean())}; a mediana {_de_uf} é R$ {inteiro(indicadores["pib_per_capita"].median())}.'),
+                     (_I_PESSOAS, "Mercado", f'Juntas, essas cidades têm {decimal(100 * top["populacao"].sum() / pop_ce, 1)}% da população {_de_uf}.'),
+                     (_I_CIDADE, "Localização", f'{int(top["mesorregiao"].str.contains("Metropolitana").sum())} das {len(top)} ficam {_txt_rm}.')]
             st.markdown(f'<div class="bt">{_ico(_I_IDEIA, "#C8930F", 20)} Principais destaques</div>'
                         + "".join(f'<div class="dq"><div>{_ico(ic, "#006C4C", 20)}</div><p><b>{t}</b>{x}</p></div>' for ic, t, x in itens), unsafe_allow_html=True)
 
@@ -786,7 +818,7 @@ def sintese():
     n_fav = int((rk["nota"] >= fav).sum())
 
     cards = [(_I_CIDADE, "#006C4C", "Cidades analisadas", inteiro(len(indicadores))),
-             (_I_PESSOAS, "#2E8B57", "Moradores no Ceará", f'{decimal(indicadores["populacao"].sum() / 1e6, 1)} milhões'),
+             (_I_PESSOAS, "#2E8B57", f"Moradores {_em_uf}", f'{decimal(indicadores["populacao"].sum() / 1e6, 1)} milhões'),
              (_I_DINHEIRO, "#C8930F", f"PIB por habitante (top {len(top)})", f'R$ {inteiro(top["pib_per_capita"].mean())}'),
              (_I_ESTRELA, "#0B5A40", "Melhor nota (de 0 a 100)", decimal(top.iloc[0]["nota"], 1))]
     st.markdown('<div class="ind">' + "".join(
@@ -800,7 +832,7 @@ def sintese():
 
     n_rm = int(top["mesorregiao"].str.contains("Metropolitana").sum())
     concl = [("Quem lidera", f'{html.escape(top.iloc[0]["nome"])} tem a melhor nota: {decimal(top.iloc[0]["nota"], 1)} de 100.'),
-             ("Tamanho do mercado", f'As {len(top)} primeiras cidades somam {inteiro(top["populacao"].sum())} moradores. {n_rm} delas ficam perto de Fortaleza.'),
+             ("Tamanho do mercado", f'As {len(top)} primeiras cidades somam {inteiro(top["populacao"].sum())} moradores. {n_rm} delas ficam {_perto_cap}.'),
              ("Momento da economia", f'Cenário {momento}. Os juros (Selic) estão em {decimal(selic_sim, 2)}% ao ano, então uma loja nova precisa render mais que {decimal(selic_sim + 4.5, 2)}%.'),
              ("Força das notas", f'{n_fav} cidade(s) chegam à nota de Favorável ({fav}).' if n_fav else
               f'Nenhuma cidade chega à nota {fav} (Favorável). Use o ranking para decidir a ordem das visitas.'),
@@ -822,7 +854,7 @@ def sintese():
                 f'Antes de abrir, veja quantas farmácias já existem e como é a renda de quem mora lá.</p></div></div>',
                 unsafe_allow_html=True)
 
-malha = buscar_malha()  # API de malhas do IBGE (guardada em cache por 7 dias)
+malha = buscar_malhas(_ids_uf)  # API de malhas do IBGE (guardada em cache por 7 dias)
 
 # ---------- síntese executiva e atratividade territorial (PharmaGeo BI) ----------
 if pagina == "Síntese executiva":
@@ -909,7 +941,7 @@ if pagina == "Ranking municipal":
                                   margin=dict(l=10, r=40, t=40, b=10), bargap=0.25, bargroupgap=0.08,
                                   xaxis=dict(range=[0, 108], title="nota no critério (0 a 100)", gridcolor="#EEF1EF"), yaxis=dict(title="", autorange="reversed"))
                 st.plotly_chart(fig, use_container_width=True)
-                st.caption("Cada cor é um município. A nota de cada critério vai de 0 (pior do estado) a 100 (melhor do estado).")
+                st.caption("Cada cor é um município. A nota de cada critério vai de 0 a 100: é a posição da cidade entre as do Brasil.")
         if len(vis) == 0:
             st.warning("Nenhum município passa nos filtros escolhidos.")
         else:
@@ -983,16 +1015,39 @@ if pagina == "Município":
                     f'<div class="gauge"><div class="anel" style="--v:{max(0.0, min(100.0, n)):.1f};--cor:{cores[c]}"><div>{decimal(n, 0)}</div></div>'
                     f'<div class="t">{html.escape(c)}</div><div class="s">média do ranking: {decimal(md, 0)}</div></div>'
                     for c, n, md in zip(notas["Critério"], notas["Nota"], notas["Média do ranking"])) + "</div>", unsafe_allow_html=True)
-                st.caption("0 = pior do estado, 100 = melhor.")
+                st.caption("Nota de 0 a 100 pela posição entre os municípios do Brasil (80 = melhor que 80% deles).")
         forte = notas.loc[notas["Nota"].idxmax()]
         fraco = notas.loc[notas["Nota"].idxmin()]
         with dir_:
             with st.container(border=True, key="bloco_mun", height="stretch"):
                 destaques([(_I_TACA, "Ponto forte", f'{forte["Critério"]}: nota {decimal(forte["Nota"], 0)}.'),
                            (_I_GRAF, "Ponto fraco", f'{fraco["Critério"]}: nota {decimal(fraco["Nota"], 0)}.'),
-                           (_I_DINHEIRO, "PIB per capita", f'R$ {inteiro(m["pib_per_capita"])}; a mediana do estado é R$ {inteiro(indicadores["pib_per_capita"].median())}.'),
+                           (_I_DINHEIRO, "PIB per capita", f'R$ {inteiro(m["pib_per_capita"])}; a mediana {_de_uf} é R$ {inteiro(indicadores["pib_per_capita"].median())}.'),
                            (_I_CIDADE, "Região", str(m["mesorregiao"]))])
         recomendacao(f'{html.escape(nome)} está em {int(l["posicao"])}º lugar entre {len(ranking)} municípios. O ponto mais fraco é {fraco["Critério"]}. Antes de decidir, visite a cidade e confira a concorrência.')
+        # ---- Análise escrita por um LLM (Claude): recebe só os números do banco ----
+        with st.container(border=True, key="bloco_ia"):
+            st.markdown("**Análise com IA (LLM)**")
+            st.caption("Um LLM transforma os números desta cidade em um texto curto. Ele não calcula a nota: usa só os dados do banco e pode errar, então confira antes de decidir.")
+            if st.button("Gerar análise com IA", key="btn_ia"):
+                _dados_ia = {
+                    "municipio": str(m["nome"]), "uf": str(m.get("uf", "")), "mesorregiao": str(m["mesorregiao"]),
+                    "posicao_no_ranking_nacional": int(l["posicao"]), "nota_final_0_a_100": round(float(l["nota_final"]), 1),
+                    "notas_por_criterio_0_a_100": {c: round(float(l[col]), 1) for c, col in criterios},
+                    "pesos_do_ranking_pct": {str(k): float(v) for k, v in pesos["peso"].items()},
+                    "populacao": int(m["populacao"]), "ano_populacao": ano_pop,
+                    "crescimento_populacao_pct": round(float(m["crescimento_pop_pct"]), 2), "periodo_crescimento": f"{ano_pop_ini} a {ano_pop}",
+                    "pib_per_capita_reais": round(float(m["pib_per_capita"])), "pib_total_reais": round(float(m["pib_mil_reais"]) * 1000), "ano_pib": ano_pib,
+                    "idosos_65_mais_pct": round(float(m["idosos_pct"]), 1),
+                    "ponto_forte": str(forte["Critério"]), "ponto_fraco": str(fraco["Critério"]),
+                }
+                with st.spinner("Gerando a análise..."):
+                    _texto_ia = gerar_analise(_dados_ia)
+                if _texto_ia == "__SEM_CHAVE__":
+                    st.warning("Falta a chave da API do LLM. Coloque ANTHROPIC_API_KEY no arquivo .env (ou nos Secrets do Streamlit) e rode de novo.")
+                else:
+                    st.markdown(_texto_ia)
+                    st.caption(f"Texto gerado por IA (modelo {_MODELO_IA}) a partir dos números acima. Não substitui a visita ao local.")
     else:
         st.info(m["motivo_fora"] or "Este município não entra no ranking.")
 
@@ -1007,8 +1062,8 @@ if pagina == "Cenário macroeconômico":
     no_rank = ppc[ppc["id_municipio"].isin(ranking["id_municipio"])]
     maior = ppc.loc[ppc["pib_per_capita"].idxmax()]
     cartoes([
-        ("Mediana do Ceará", f"R$ {inteiro(ppc['pib_per_capita'].median())}", f"{len(ppc)} municípios"),
-        ("Média do ranking", f"R$ {inteiro(no_rank['pib_per_capita'].mean())}", f"{len(no_rank)} municípios (sem Fortaleza)"),
+        (f"Mediana {_de_uf}", f"R$ {inteiro(ppc['pib_per_capita'].median())}", f"{len(ppc)} municípios"),
+        ("Média do ranking", f"R$ {inteiro(no_rank['pib_per_capita'].mean())}", f"{len(no_rank)} municípios" + (" (sem Fortaleza)" if _tem_ce else "")),
         ("Maior PIB per capita", f"R$ {inteiro(maior['pib_per_capita'])}", str(maior["nome"])),
         ("Acima da mediana", f"{int((ppc['pib_per_capita'] > ppc['pib_per_capita'].median()).sum())} municípios", "filtro de poder de compra"),
     ])
@@ -1044,7 +1099,7 @@ if pagina == "Cenário macroeconômico":
 
 # ---------- aba 5: explorar os dados ----------
 if pagina == "Explorar os dados":
-    cartoes([("Municípios", inteiro(len(indicadores)), "todos do Ceará"),
+    cartoes([("Municípios", inteiro(len(indicadores)), f"todos {_de_uf}"),
              ("População total", f'{decimal(indicadores["populacao"].sum() / 1e6, 1)} milhões', f"estimativa {ano_pop}"),
              ("PIB per capita mediano", f'R$ {inteiro(indicadores["pib_per_capita"].median())}', f"PIB de {ano_pib}"),
              ("Meses de série econômica", inteiro(len(macro)), "Banco Central e IBGE")])
@@ -1052,7 +1107,6 @@ if pagina == "Explorar os dados":
         st.subheader("Veja cada variável do jeito que quiser")
         variavel = st.selectbox("Qual variável?", [
             "População", "PIB total (R$ mil)", "PIB per capita (R$)",
-            "Matrículas no ensino fundamental", "Matrículas no ensino médio", "Escolas de ensino fundamental", "Escolas de ensino médio",
             "Idosos 65+ (% da população, Censo 2022)",
             "Selic (meta, % ao ano)", "Dólar (venda, R$)", "IPCA (variação mensal, %)", "INPC (variação mensal, %)", "IPCA por grupo (alimentação, habitação, saúde...)"])
         EXPLICA = {
@@ -1065,15 +1119,9 @@ if pagina == "Explorar os dados":
         }
         EXPLICA["Idosos 65+ (% da população, Censo 2022)"] = "**O que é:** a parte da população que tem 65 anos ou mais (Censo 2022, IBGE). **Por que importa:** a hipótese é que pessoas mais velhas usam mais medicamentos de uso contínuo, o que sustenta a venda recorrente. **Cuidado:** é um indicador de perfil, não de renda: uma cidade com muitos idosos e pouca renda vende menos produtos de maior valor."
         EXPLICA["IPCA por grupo (alimentação, habitação, saúde...)"] = "**O que é:** o IPCA do mês separado por grupo de despesa (IBGE), disponível a partir de 2020. **Por que importa:** mostra o que puxou a inflação ou a deflação de cada mês, por exemplo a energia elétrica (grupo Habitação). O grupo **Saúde e cuidados pessoais** é o mais próximo do negócio de farmácia."
-        EXPLICA["Matrículas no ensino fundamental"] = "**O que é:** número de alunos matriculados no ensino fundamental (Censo Escolar, MEC/INEP, republicado pelo IBGE). **Por que importa:** mostra o tamanho do público que já estuda na cidade. **Cuidado:** inclui escolas públicas e particulares, então não é só o seu mercado."
-        EXPLICA["Matrículas no ensino médio"] = "**O que é:** número de alunos matriculados no ensino médio (Censo Escolar). **Por que importa:** é o público do ensino médio. **Cuidado:** em várias cidades essa matrícula está caindo, então olhe a evolução."
-        EXPLICA["Escolas de ensino fundamental"] = "**O que é:** quantidade de escolas com ensino fundamental (Censo Escolar). **Por que importa:** é a medida de concorrência. Divida as matrículas pelo número de escolas para ver quantos alunos há por escola."
-        EXPLICA["Escolas de ensino médio"] = "**O que é:** quantidade de escolas com ensino médio (Censo Escolar). **Por que importa:** a oferta de ensino médio costuma ser bem menor, então cada escola nova pesa mais."
         EXPLICA["INPC (variação mensal, %)"] = "**O que é:** inflação medida para famílias com renda de 1 a 5 salários mínimos (IBGE). **Por que importa:** mostra o aperto no orçamento de quem tem menos renda, o que pesa na capacidade de pagar mensalidade. Disponível a partir de 2020."
         st.info(EXPLICA[variavel])
-        colunas_mun = {"População": "populacao", "PIB total (R$ mil)": "pib_mil_reais", "PIB per capita (R$)": "pib_per_capita",
-                       "Matrículas no ensino fundamental": "matriculas_fundamental", "Matrículas no ensino médio": "matriculas_medio",
-                       "Escolas de ensino fundamental": "escolas_fundamental", "Escolas de ensino médio": "escolas_medio"}
+        colunas_mun = {"População": "populacao", "PIB total (R$ mil)": "pib_mil_reais", "PIB per capita (R$)": "pib_per_capita"}
         colunas_macro = {"Selic (meta, % ao ano)": "selic_meta_media", "Dólar (venda, R$)": "dolar_venda_medio", "IPCA (variação mensal, %)": "ipca_variacao_pct", "INPC (variação mensal, %)": "inpc_variacao_pct"}
 
         if variavel.startswith("IPCA por grupo"):
@@ -1101,7 +1149,11 @@ if pagina == "Explorar os dados":
             st.download_button("Baixar todos os municípios (CSV)", indicadores[["nome", "mesorregiao", "populacao_censo_2022", "idosos_65_mais", "idosos_pct"]].to_csv(index=False, sep=";", decimal=",").encode("utf-8-sig"), file_name="idosos_65_mais.csv", mime="text/csv")
         elif variavel in colunas_mun:
             col = colunas_mun[variavel]
-            serie = ler("select * from gold.serie_municipio order by nome, ano").dropna(subset=[col])
+            serie = ler("select * from gold.serie_municipio order by nome, ano")
+            serie = serie[serie["id_municipio"].isin(indicadores["id_municipio"])]  # só os estados escolhidos
+            if _nome_por_id:
+                serie["nome"] = serie["id_municipio"].map(_nome_por_id)
+            serie = serie.dropna(subset=[col])
             modo = st.radio("O que ver?", ["Evolução ao longo dos anos", "Comparar municípios em um ano"], horizontal=True)
             if modo == "Evolução ao longo dos anos":
                 nomes = sorted(serie["nome"].unique())
@@ -1148,7 +1200,7 @@ if pagina == "Metodologia":
 <div class="etapas">
   <div class="etapa"><div class="n">IAT</div><h4>Índice de Atratividade Territorial</h4>
     <p>Nota de <b>0 a 100</b> que diz quão atraente cada município é para abrir uma farmácia. Cada critério (população, PIB per capita,
-    crescimento, população com 65+ anos e PIB total) vira uma nota de 0 a 100, em que 0 é o pior município do Ceará e 100 o melhor;
+    crescimento, população com 65+ anos e PIB total) vira uma nota de 0 a 100, pela posição do município entre todos os do Brasil (80 = melhor que 80% deles);
     as notas são somadas conforme os pesos da barra lateral.</p>
     <p style="margin-top:8px">Ordena o ranking e define a cor no mapa: hoje, <b>Favorável ≥ {int(lim_fav)}</b>, <b>Atenção ≥ {int(min(lim_att, lim_fav - 1))}</b>
     e Desfavorável abaixo disso.</p></div>
@@ -1160,7 +1212,7 @@ if pagina == "Metodologia":
     seria pior do que deixar o dinheiro aplicado. É um parâmetro de referência, não um cálculo formal de custo de capital (WACC).</p></div>
 </div>""", unsafe_allow_html=True)
     st.markdown(f"""
-**Cada município recebe uma nota de 0 a 100 em cinco critérios.** O melhor do estado em cada critério ganha 100, o pior ganha 0, e os outros ficam proporcionalmente no meio. A nota final é a média dessas cinco notas, usando os pesos da barra lateral.
+**Cada município recebe uma nota de 0 a 100 em cinco critérios.** Em cada critério, a nota é a posição do município entre todos os do Brasil: 80 significa que ele está melhor que 80% dos municípios. Por isso dá para comparar cidades de estados diferentes. A nota final é a média dessas cinco notas, usando os pesos da barra lateral.
 
 | Critério | Peso padrão | Por que importa para farmácia |
 |---|---|---|
@@ -1176,7 +1228,7 @@ if pagina == "Metodologia":
 - O crescimento compara só estimativas de {ano_pop_ini} e {ano_pop}, porque as anteriores a 2022 usam outra base (o Censo 2022 aconteceu no meio).
 - **O ranking ainda não considera a concorrência** (quantas farmácias já existem em cada cidade). A tabela de empresas do IBGE (CEMPRE) não separa por atividade, então esse dado precisa vir de outra fonte, como o CNES. Antes de decidir, confira a concorrência na cidade.
 - A porcentagem de idosos é do Censo 2022 (um único ano).
-- Fortaleza fica fora do ranking: a rede já atua nela e o mercado da capital é de outra natureza.
+- Fortaleza fica fora do ranking do Ceará: a rede já atua nela e o mercado da capital é de outra natureza. As demais capitais entram normalmente.
 - É uma ferramenta de apoio. Ela não substitui a visita ao local e a análise do ponto comercial.
 
 **De onde vêm os números:** IBGE (população, PIB, IPCA) e Banco Central (Selic e dólar), guardados na camada bronze, tratados na silver e calculados na gold. Este painel lê apenas a gold.

@@ -58,6 +58,6 @@ Exemplos:
 Commits pequenos e frequentes, um assunto por commit.
 
 ## 7. Qualidade
-- Depois de cada carga, conferir contagens (ex.: 184 municípios do CE) e valores nulos.
+- Depois de cada carga, conferir contagens (ex.: 5.570 municípios do Brasil) e valores nulos.
 - Comentários em português, só onde o "porquê" não é óbvio.
 - Funções curtas e com nome claro; sem código repetido entre ingestão da população e do PIB.

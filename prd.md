@@ -3,13 +3,13 @@
 ## 1. Cliente e vertical
 **Cliente (fictício):** rede de farmácias de médio porte com sede em Fortaleza (CE), com lojas na capital e na região metropolitana.
 **Vertical:** varejo farmacêutico.
-**Responsável pela decisão:** Diretor(a) de Expansão, que precisa escolher **5 municípios do Ceará** para abrir novas unidades no próximo ano.
+**Responsável pela decisão:** Diretor(a) de Expansão, que precisa escolher **5 municípios do Brasil** para abrir novas unidades no próximo ano, podendo comparar estados como Ceará e Rio Grande do Norte.
 
 ## 2. Problema
 Hoje a escolha das cidades é feita "no feeling": quem conhece alguém, onde o concorrente abriu, onde "parece que está crescendo". Os dados oficiais existem (IBGE e Banco Central), são públicos e gratuitos, mas estão espalhados, em JSON aninhado, com periodicidades diferentes e sem histórico organizado.
 
 ## 3. Perguntas de negócio
-1. Quais 10 municípios do Ceará (fora Fortaleza) têm o maior potencial para uma nova farmácia?
+1. Quais 10 municípios do Brasil, ou de um estado ou região escolhidos (fora Fortaleza), têm o maior potencial para uma nova farmácia?
 2. Quais municípios mais cresceram em população nos últimos anos?
 3. Quais têm o maior PIB per capita, ou seja, maior poder de compra por habitante?
 4. Quais cidades médias (cerca de 50 a 500 mil habitantes) estão acima da mediana do estado em PIB per capita?
@@ -17,7 +17,7 @@ Hoje a escolha das cidades é feita "no feeling": quem conhece alguém, onde o c
 6. O momento econômico favorece expandir agora ou esperar? (Selic, IPCA e câmbio)
 
 ## 4. Critérios do ranking e justificativa
-O ranking é uma nota de 0 a 100 por município, combinando cinco critérios normalizados (min-max):
+O ranking é uma nota de 0 a 100 por município, combinando cinco critérios, cada um com nota pela posição percentual entre os municípios do Brasil (80 = melhor que 80% deles):
 
 | Critério | Peso | Por que importa para farmácia |
 |---|---|---|
@@ -38,7 +38,7 @@ Os pesos são parâmetros de negócio: o diretor pode ajustá-los no dashboard e
 
 ## 5. Escopo
 **Dentro:**
-- Os 184 municípios do Ceará (código de UF 23 no IBGE).
+- Os 5.570 municípios do Brasil (27 estados e 5 regiões). O projeto começou com os 184 do Ceará (código de UF 23 no IBGE) e foi ampliado.
 - Dados do IBGE: população estimada (agregado 6579), PIB dos Municípios (agregado 5938), pessoas com 65 anos ou mais (agregado 9514) e IPCA mensal (agregados 7060 e 1737).
 - Dados do Banco Central: meta da Selic (série 432) e dólar (série 10813).
 - Pipeline em três camadas (bronze, silver, gold), automação no n8n e dashboard no Streamlit.

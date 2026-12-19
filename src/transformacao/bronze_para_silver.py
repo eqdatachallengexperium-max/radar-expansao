@@ -45,11 +45,11 @@ def main():
     municipios_json = None
     populacao, pib, ipca, macro = {}, {}, {}, {}
     idosos, ipca_grupo = {}, {}
-    inpc, escolas_resp = {}, None
+    inpc = {}
 
     with conectar() as con:
         for endpoint, par, resp in ultimas_respostas(con):
-            if endpoint.endswith("/estados/23/municipios"):
+            if endpoint.endswith("/localidades/municipios"):
                 municipios_json = resp
             elif "/agregados/6579/" in endpoint:
                 for s in series_ibge(resp, f"{endpoint} {par}"):
@@ -66,8 +66,6 @@ def main():
                 for s in series_ibge(resp, f"{endpoint} {par}"):
                     for aaaamm, v in s["serie"].items():
                         inpc[date(int(aaaamm[:4]), int(aaaamm[4:]), 1)] = numero(v)
-            elif "/pesquisas/13/indicadores/" in endpoint:
-                escolas_resp = resp
             elif "/agregados/9514/" in endpoint:
                 try:
                     for r in resp[0]["resultados"]:
@@ -115,27 +113,11 @@ def main():
                 regioes[reg["id"]] = (reg["id"], reg["nome"], reg["sigla"])
             if uf:
                 estados[uf["id"]] = (uf["id"], uf["nome"], uf["sigla"], reg.get("id"))
-            municipios[str(m["id"]).zfill(7)] = (str(m["id"]).zfill(7), m["nome"], uf.get("id", 23), meso.get("nome"), micro.get("nome"))
+            cod7 = str(m["id"]).zfill(7)
+            municipios[cod7] = (cod7, m["nome"], uf.get("id", int(cod7[:2])), meso.get("nome"), micro.get("nome"))  # os 2 primeiros dígitos do código são a UF
 
         datas = {d for (d, _) in macro} | set(ipca)
         calendario = [(d, d.year, d.month, (d.month - 1) // 3 + 1, 1 if d.month <= 6 else 2) for d in sorted(datas)]
-
-        # Censo Escolar: a API devolve o código com 6 dígitos, e a nossa dimensão usa 7
-        mapa6 = {c[:6]: c for c in municipios}
-        campos = {"5908": 0, "5913": 1, "5950": 2, "5955": 3}
-        escola = {}
-        for ind in (escolas_resp or []):
-            pos = campos.get(str(ind.get("id")))
-            if pos is None:
-                continue
-            for r in ind.get("res", []):
-                cod7 = mapa6.get(str(r.get("localidade")).zfill(6))
-                if not cod7:
-                    continue
-                for ano, v in r.get("res", {}).items():
-                    n = numero(v)
-                    escola.setdefault((cod7, int(ano)), [None, None, None, None])[pos] = None if n is None else int(round(n))
-        escola_rows = [(c, a, *vals) for (c, a), vals in escola.items()]
 
         with con.cursor() as cur:
             cur.executemany(
@@ -170,13 +152,10 @@ def main():
             cur.executemany(
                 "insert into silver.fato_inpc_mensal values (%s,%s) on conflict (ano_mes) do update set variacao_pct=excluded.variacao_pct",
                 list(inpc.items()))
-            cur.executemany(
-                "insert into silver.fato_escola_municipio values (%s,%s,%s,%s,%s,%s) on conflict (id_municipio, ano) do update set matriculas_fundamental=excluded.matriculas_fundamental, matriculas_medio=excluded.matriculas_medio, escolas_fundamental=excluded.escolas_fundamental, escolas_medio=excluded.escolas_medio",
-                escola_rows)
         con.commit()
 
         print("Silver carregada:")
-        for tabela in ("dim_regiao", "dim_estado", "dim_municipio", "dim_calendario", "fato_populacao", "fato_pib_municipio", "fato_macro_diario", "fato_ipca_mensal", "fato_idosos_censo", "fato_ipca_grupo", "fato_inpc_mensal", "fato_escola_municipio"):
+        for tabela in ("dim_regiao", "dim_estado", "dim_municipio", "dim_calendario", "fato_populacao", "fato_pib_municipio", "fato_macro_diario", "fato_ipca_mensal", "fato_idosos_censo", "fato_ipca_grupo", "fato_inpc_mensal"):
             n = con.execute(f"select count(*) from silver.{tabela}").fetchone()[0]
             print(f"  {tabela:20} {n:>6} linhas")
         sem_valor = con.execute("select count(*) from silver.fato_populacao where populacao is null").fetchone()[0]

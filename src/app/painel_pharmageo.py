@@ -14,7 +14,7 @@ import requests
 import streamlit as st
 
 TEMPLATE = Path(__file__).with_name("pharmageo_template.html")
-URL_MALHA = "https://servicodados.ibge.gov.br/api/v3/malhas/estados/23"
+URL_MALHA = "https://servicodados.ibge.gov.br/api/v3/malhas/estados/{uf}"  # {uf} = código IBGE do estado (23 = Ceará)
 PARAMS_MALHA = {"intrarregiao": "municipio", "formato": "application/vnd.geo+json", "qualidade": "intermediaria"}
 
 
@@ -26,11 +26,11 @@ def _arredondar(coords, casas=4):
 
 
 @st.cache_data(ttl=7 * 24 * 3600, show_spinner="Buscando a malha municipal do IBGE...")
-def _baixar_malha() -> dict:
+def _baixar_malha(uf_id: int = 23) -> dict:
     ultimo_erro = None
     for tentativa in range(3):  # 3 tentativas com espera crescente (regra do spec)
         try:
-            r = requests.get(URL_MALHA, params=PARAMS_MALHA, timeout=30)
+            r = requests.get(URL_MALHA.format(uf=uf_id), params=PARAMS_MALHA, timeout=60)
             r.raise_for_status()
             geo = r.json()
             for f in geo["features"]:
@@ -46,18 +46,78 @@ def _baixar_malha() -> dict:
 MALHA_LOCAL = Path(__file__).resolve().parents[2] / "base_dados" / "malha_ceara_municipios.geojson"
 
 
-def buscar_malha():
-    """Devolve o GeoJSON dos municípios do Ceará: primeiro a cópia local (base_dados/), depois a API do IBGE.
-    Devolve None se as duas falharem (sem guardar a falha no cache)."""
-    if MALHA_LOCAL.exists():
+def buscar_malha(uf_id: int = 23):
+    """Devolve o GeoJSON dos municípios do estado: para o Ceará, primeiro a cópia local (base_dados/);
+    para os demais (e se a cópia faltar), a API do IBGE. Devolve None se falhar (sem guardar a falha no cache)."""
+    if uf_id == 23 and MALHA_LOCAL.exists():
         try:
             return json.loads(MALHA_LOCAL.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             pass
     try:
-        return _baixar_malha()
+        return _baixar_malha(uf_id)
     except RuntimeError:
         return None
+
+
+def buscar_malhas(uf_ids):
+    """Malha municipal de um ou mais estados juntos. Devolve None se alguma falhar."""
+    uf_ids = list(uf_ids)
+    if len(uf_ids) == 1:
+        return buscar_malha(uf_ids[0])
+    features = []
+    for uf in uf_ids:
+        geo = buscar_malha(uf)
+        if geo is None:
+            return None
+        features += geo["features"]
+    return {"type": "FeatureCollection", "features": features}
+
+
+_MASC = {"Acre", "Amazonas", "Amapá", "Ceará", "Distrito Federal", "Espírito Santo", "Maranhão", "Mato Grosso",
+         "Mato Grosso do Sul", "Pará", "Paraná", "Piauí", "Rio de Janeiro", "Rio Grande do Norte", "Rio Grande do Sul", "Tocantins"}
+_FEM = {"Bahia", "Paraíba"}
+
+
+def preposicao_uf(nome: str):
+    """('no Ceará', 'do Ceará'), ('na Bahia', 'da Bahia') ou ('em São Paulo', 'de São Paulo')."""
+    if nome in _MASC:
+        return f"no {nome}", f"do {nome}"
+    if nome in _FEM:
+        return f"na {nome}", f"da {nome}"
+    return f"em {nome}", f"de {nome}"
+
+
+def referencia_nacional(indicadores: pd.DataFrame):
+    """Valores ordenados de cada critério entre todos os municípios elegíveis do Brasil.
+    O painel usa isso para dar a nota (posição percentual), então a escala é a mesma em qualquer estado."""
+    if indicadores is None or "elegivel" not in indicadores.columns:
+        return None
+    el = indicadores[indicadores["elegivel"] == True]  # noqa: E712
+
+    def lista(coluna, fator=1):
+        vals = pd.to_numeric(el[coluna], errors="coerce").dropna() * fator
+        return sorted(float(v) for v in vals)
+
+    return {"pop": lista("populacao"), "ppc": lista("pib_per_capita"), "cres": lista("crescimento_pop_pct"),
+            "pib": lista("pib_mil_reais", 1000), "idosos": lista("idosos_pct")}
+
+
+def _adaptar_template(html: str, uf_nome: str, n_municipios: int) -> str:
+    """Troca os textos fixos do Ceará pelo estado escolhido (o painel em si não muda)."""
+    em, de = preposicao_uf(uf_nome)
+    trocas = [
+        ("próximas 5 unidades no Ceará", f"próximas 5 unidades {em}"),
+        ("184 municípios do Ceará", f"{n_municipios} municípios {de}"),
+        ("Ceará · Top 10 municípios", f"{uf_nome} · Top 10 municípios"),
+        ("na Região Metropolitana de Fortaleza, próximas da operação atual", "em mesorregiões metropolitanas"),
+        ("na Região Metropolitana de Fortaleza.", "em mesorregiões metropolitanas."),
+        ("${S.filtros.capital ? '; Fortaleza excluída' : ''}", ""),
+        ("L.polygon([[-1.2, -43.5], ...costa, [-5.15, -34.5], [-1.2, -34.5]]", "L.polygon([]"),  # mar desenhado só vale para o litoral do Ceará
+    ]
+    for a, b in trocas:
+        html = html.replace(a, b)
+    return html
 
 
 def _numero(v):
@@ -110,7 +170,8 @@ html, body { overflow: hidden !important; }
 
 
 def montar_html(indicadores: pd.DataFrame, macro: pd.DataFrame, pesos: dict, filtros: dict, geo,
-                painel: str | None = None, cenario: dict | None = None, limites: dict | None = None) -> str:
+                painel: str | None = None, cenario: dict | None = None, limites: dict | None = None,
+                uf_id: int = 23, uf_nome: str = "Ceará", ref: dict | None = None) -> str:
     """Gera o HTML do painel com os dados da gold.
 
     painel: 'sintese', 'macro', 'territorio', 'ranking' ou 'metodologia' (uma aba do app).
@@ -156,12 +217,16 @@ def montar_html(indicadores: pd.DataFrame, macro: pd.DataFrame, pesos: dict, fil
         "embed": True,  # dentro do Streamlit: usa o cabeçalho do app
         "painel": painel,
         "limites": limites or {},
+        "ref": ref,  # referência nacional das notas (posição percentual)
         "macroFonte": fonte_macro,
         "fonteMun": f"Gold do Radar (Supabase): população, PIB, PIB per capita e crescimento de {len(municipios)} municípios (IBGE).",
     }
     js = lambda obj: json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     dados = (f"window.PG_MUNICIPIOS={js(municipios)};\nwindow.PG_HIST={js(historico)};\n"
              f"window.PG_GEO={js(geo)};\nwindow.PG_CONFIG={js(config)};")
-    pagina = TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", dados)
+    modelo = TEMPLATE.read_text(encoding="utf-8")
+    if uf_id != 23:  # o Ceará continua exatamente como era
+        modelo = _adaptar_template(modelo, uf_nome, len(municipios))
+    pagina = modelo.replace("__DATA__", dados)
     antes, fim, depois = pagina.rpartition("</body>")
     return antes + AJUSTE_ALTURA + fim + depois

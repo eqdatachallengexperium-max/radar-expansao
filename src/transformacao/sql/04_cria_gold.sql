@@ -35,6 +35,11 @@ with anos as (
 )
 select m.id_municipio,
        m.nome,
+       m.id_uf,
+       e.sigla                                        as uf,
+       e.nome                                         as estado,
+       r.nome                                         as regiao,
+       (m.id_municipio in ('1100205','1200401','1302603','1400100','1501402','1600303','1721000','2111300','2211001','2304400','2408102','2507507','2611606','2704302','2800308','2927408','3106200','3205309','3304557','3550308','4106902','4205407','4314902','5002704','5103403','5208707','5300108'))  as capital,  -- só marca as capitais (o painel pode filtrar); apenas Fortaleza fica fora do ranking
        m.mesorregiao,
        m.microrregiao,
        pf.populacao                                   as populacao,
@@ -54,11 +59,13 @@ select m.id_municipio,
         and pf.populacao is not null and pi.populacao is not null
         and ppc.populacao is not null and pib.pib_mil_reais is not null
         and ci.populacao_65_mais is not null)     as elegivel,
-       case when m.id_municipio = '2304400' then 'Fortaleza fica fora do ranking'
+       case when m.id_municipio = '2304400' then 'Fortaleza fica fora do ranking (a rede já atua lá)'
             when pf.populacao is null or pi.populacao is null or ppc.populacao is null or pib.pib_mil_reais is null or ci.populacao_65_mais is null
                  then 'Sem população ou PIB no período usado'
        end                                            as motivo_fora
 from silver.dim_municipio m
+left join silver.dim_estado  e on e.id_uf = m.id_uf
+left join silver.dim_regiao  r on r.id_regiao = e.id_regiao
 cross join anos2 c
 left join silver.fato_populacao  pf  on pf.id_municipio  = m.id_municipio and pf.ano  = c.ano_pop_fim
 left join silver.fato_populacao  pi  on pi.id_municipio  = m.id_municipio and pi.ano  = c.ano_pop_ini
@@ -68,17 +75,11 @@ left join silver.fato_idosos_censo ci on ci.id_municipio = m.id_municipio;
 
 alter table gold.indicadores_municipio add primary key (id_municipio);
 
--- Perguntas 1 e 5: nota de 0 a 100 por critério (min-max), nota final ponderada e posição
+-- Perguntas 1 e 5: nota de 0 a 100 por critério (posição percentual entre todos os municípios elegíveis do Brasil),
+-- nota final ponderada e posição. Percentil: 80 = o município está melhor que 80% dos demais naquele critério.
 create table gold.ranking_expansao as
 with base as (
     select * from gold.indicadores_municipio where elegivel
-), lim as (
-    select min(populacao) p0, max(populacao) p1,
-           min(pib_per_capita) c0, max(pib_per_capita) c1,
-           min(crescimento_pop_pct) g0, max(crescimento_pop_pct) g1,
-           min(pib_mil_reais) t0, max(pib_mil_reais) t1,
-           min(idosos_pct) i0, max(idosos_pct) i1
-    from base
 ), w as (
     select coalesce(max(peso) filter (where criterio = 'populacao'), 0)       as w_pop,
            coalesce(max(peso) filter (where criterio = 'pib_per_capita'), 0)  as w_pc,
@@ -87,13 +88,13 @@ with base as (
            coalesce(max(peso) filter (where criterio = 'idosos'), 0)          as w_id
     from gold.pesos_ranking
 ), notas as (
-    select b.id_municipio, b.nome,
-           round(100 * (b.populacao - l.p0)::numeric            / nullif(l.p1 - l.p0, 0), 2) as nota_populacao,
-           round(100 * (b.pib_per_capita - l.c0)::numeric       / nullif(l.c1 - l.c0, 0), 2) as nota_pib_per_capita,
-           round(100 * (b.crescimento_pop_pct - l.g0)::numeric  / nullif(l.g1 - l.g0, 0), 2) as nota_crescimento,
-           round(100 * (b.pib_mil_reais - l.t0)::numeric        / nullif(l.t1 - l.t0, 0), 2) as nota_pib_total,
-           round(100 * (b.idosos_pct - l.i0)::numeric           / nullif(l.i1 - l.i0, 0), 2) as nota_idosos
-    from base b cross join lim l
+    select b.id_municipio, b.nome, b.id_uf,
+           round((100 * percent_rank() over (order by b.populacao))::numeric, 2)           as nota_populacao,
+           round((100 * percent_rank() over (order by b.pib_per_capita))::numeric, 2)      as nota_pib_per_capita,
+           round((100 * percent_rank() over (order by b.crescimento_pop_pct))::numeric, 2) as nota_crescimento,
+           round((100 * percent_rank() over (order by b.pib_mil_reais))::numeric, 2)       as nota_pib_total,
+           round((100 * percent_rank() over (order by b.idosos_pct))::numeric, 2)          as nota_idosos
+    from base b
 ), final as (
     select n.*,
            round((w.w_pop * n.nota_populacao + w.w_pc * n.nota_pib_per_capita
@@ -101,7 +102,8 @@ with base as (
                  / nullif(w.w_pop + w.w_pc + w.w_cr + w.w_pib + w.w_id, 0), 2) as nota_final
     from notas n cross join w
 )
-select f.*, rank() over (order by f.nota_final desc) as posicao
+select f.*, rank() over (order by f.nota_final desc) as posicao,
+       rank() over (partition by f.id_uf order by f.nota_final desc) as posicao_uf
 from final f;
 
 alter table gold.ranking_expansao add primary key (id_municipio);
@@ -136,20 +138,16 @@ with anos as (
     select ano from silver.fato_populacao
     union
     select ano from silver.fato_pib_municipio
-    union
-    select ano from silver.fato_escola_municipio
 )
 select m.id_municipio, m.nome, m.mesorregiao, m.microrregiao, a.ano,
        p.populacao,
        b.pib_mil_reais,
-       round(b.pib_mil_reais * 1000 / nullif(p.populacao, 0), 2) as pib_per_capita,  -- só quando população e PIB existem no mesmo ano
-       e.matriculas_fundamental, e.matriculas_medio, e.escolas_fundamental, e.escolas_medio
+       round(b.pib_mil_reais * 1000 / nullif(p.populacao, 0), 2) as pib_per_capita  -- só quando população e PIB existem no mesmo ano
 from silver.dim_municipio m
 cross join anos a
 left join silver.fato_populacao     p on p.id_municipio = m.id_municipio and p.ano = a.ano
 left join silver.fato_pib_municipio b on b.id_municipio = m.id_municipio and b.ano = a.ano
-left join silver.fato_escola_municipio e on e.id_municipio = m.id_municipio and e.ano = a.ano
-where p.populacao is not null or b.pib_mil_reais is not null or e.id_municipio is not null;
+where p.populacao is not null or b.pib_mil_reais is not null;
 
 alter table gold.serie_municipio add primary key (id_municipio, ano);
 

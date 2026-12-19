@@ -552,6 +552,10 @@ function calcular() {
   // Universo de normalização: municípios com todos os indicadores disponíveis (Fortaleza fora, se marcado).
   const universo = MUN.filter(m => !(F.capital && m.id === ID_FORTALEZA) && disp.every(k => m[k] != null));
   const mm = {}; disp.forEach(k => { const v = universo.map(m => m[k]); mm[k] = { min: Math.min(...v), max: Math.max(...v) }; });
+  // Nota = posição percentual entre os municípios elegíveis do Brasil (referência nacional vinda do app; sem ela, usa o universo do estado)
+  const refBR = window.PG_CONFIG && window.PG_CONFIG.ref;
+  const ord = {}; disp.forEach(k => { ord[k] = (refBR && refBR[k] && refBR[k].length > 1) ? refBR[k] : universo.map(m => m[k]).sort((a, b) => a - b); });
+  const posPct = (k, x) => { const v = ord[k], n = v.length; if (n < 2) return 100; let lo = 0, hi = n; while (lo < hi) { const mid = (lo + hi) >> 1; if (v[mid] < x) lo = mid + 1; else hi = mid; } return Math.min(100, lo / (n - 1) * 100); };
   const medRef = F.medianaFonte === 'informada' ? PADRAO.medianaInformada : MED_CALC;
 
   const linhas = MUN.map(m => {
@@ -562,8 +566,7 @@ function calcular() {
     if (noUniverso) {
       let s = 0;
       disp.forEach(k => {
-        const { min, max } = mm[k];
-        const n = max === min ? 100 : (m[k] - min) / (max - min) * 100; // evita divisão por zero
+        const n = posPct(k, m[k]); // 0 a 100: parcela dos municípios com valor menor
         r.notas[k] = n; r.contrib[k] = n * pe[k]; s += r.contrib[k];
       });
       r.iat = s;
@@ -779,7 +782,7 @@ function renderPainelMun() {
       ${card('Maior peso no IAT', ind.length ? INDICADORES.find(i => i.k === [...ind].sort((a, b) => (r.contrib[b.k] || 0) - (r.contrib[a.k] || 0))[0].k).curto : '—', 'critério que mais somou pontos', 'meta')}
     </div>
     <div class="pm-dupla">
-      <div class="pm-box"><h4>Nota em cada critério</h4><div class="sub">0 = pior do Ceará, 100 = melhor · traço escuro = média dos elegíveis</div>
+      <div class="pm-box"><h4>Nota em cada critério</h4><div class="sub">Posição entre os municípios do Brasil (80 = melhor que 80% deles) · traço escuro = média dos elegíveis</div>
         ${ind.map(i => { const n = r.notas[i.k] ?? 0, med = R.eleg.length ? R.eleg.reduce((a, e) => a + (e.notas[i.k] || 0), 0) / R.eleg.length : null;
           return `<div class="pm-lin"><span>${i.curto}</span><div class="tr"><div class="f" style="width:${n}%"></div>${med != null ? `<div class="m" style="left:${med}%"></div>` : ''}</div><span class="vv">${nf(n, 0)}</span></div>`; }).join('')}</div>
       <div class="pm-box"><h4>Posição entre os municípios analisados</h4><div class="sub">% dos ${uni.length} municípios com valor menor que o dele</div>
@@ -1153,7 +1156,7 @@ function renderMetodologia() {
     <div class="grid md:grid-cols-2 gap-4 mt-3">
       <div class="rounded-2xl bg-[#F3F7F5] p-4">
         <div class="text-[11px] font-bold tracking-[.12em] text-inst">IAT · ÍNDICE DE ATRATIVIDADE TERRITORIAL</div>
-        <p class="mt-2">Nota de <b>0 a 100</b> que diz quão atraente cada município é para abrir uma farmácia. Cada critério (população, PIB per capita, crescimento, população com 65+ anos e PIB total) vira uma nota de 0 a 100, em que 0 é o pior município do Ceará e 100 o melhor; as notas são somadas conforme os pesos.</p>
+        <p class="mt-2">Nota de <b>0 a 100</b> que diz quão atraente cada município é para abrir uma farmácia. Cada critério (população, PIB per capita, crescimento, população com 65+ anos e PIB total) vira uma nota de 0 a 100, pela posição do município entre todos os do Brasil (80 = melhor que 80% deles); as notas são somadas conforme os pesos.</p>
         <p class="mt-2">Ordena o ranking e define a cor no mapa: no cenário atual, <b>Favorável ≥ ${R.lim.fav}</b>, <b>Atenção ≥ ${R.lim.att}</b> e Desfavorável abaixo disso.</p>
       </div>
       <div class="rounded-2xl bg-[#F3F7F5] p-4">
@@ -1166,7 +1169,7 @@ function renderMetodologia() {
   </div>
   <div><h3 class="text-lg font-light text-[#0B2A20] border-b border-[#E3E8E5] pb-1">Índice de Atratividade Territorial (IAT)</h3>
     <ol class="list-decimal pl-5 space-y-1 mt-1">
-      <li><b>Normalização Min-Max (0–100):</b> nota = (valor − mínimo) ÷ (máximo − mínimo) × 100. Mínimo e máximo vêm do universo de análise: todos os municípios do Ceará com dados completos (Fortaleza fora, quando marcada). O universo não muda com os filtros, então a nota de um município é estável ao ligar ou desligar filtros. Se mínimo = máximo, todos recebem 100 (sem divisão por zero). Todos os indicadores atuais seguem a lógica "quanto maior, melhor".</li>
+      <li><b>Posição percentual (0–100):</b> nota = parcela dos municípios elegíveis do Brasil com valor menor que o do município × 100 (80 = melhor que 80% deles). A referência é nacional: notas de cidades de estados diferentes podem ser comparadas, e um município muito grande ou muito rico não estica a escala dos outros. O universo não muda com os filtros, então a nota de um município é estável ao ligar ou desligar filtros. Todos os indicadores atuais seguem a lógica "quanto maior, melhor".</li>
       <li><b>Pesos:</b> os valores dos controles são convertidos em proporções que somam 100%. Se um indicador não tem dados${R.disp.length < INDICADORES.length ? ' (hoje: ' + R.indispo.map(i => i.curto).join(', ') + ')' : ''}, ele não recebe nota e os pesos dos demais são reescalados proporcionalmente ("peso efetivo").</li>
       <li><b>Pontuação:</b> IAT = Σ (nota normalizada × peso efetivo), em escala de 0 a 100.</li>
       <li><b>Filtros eliminatórios</b> (aplicados depois do cálculo): população 2026 entre os limites; PIB per capita acima da mediana estadual. Só os elegíveis entram no ranking e nos cards.</li>

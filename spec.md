@@ -30,10 +30,10 @@ Banco: **Supabase** (PostgreSQL), três schemas no mesmo banco: `bronze`, `silve
 ### 2.1 IBGE
 | Dado | Endpoint | Observação |
 |---|---|---|
-| Municípios do Ceará | `GET /api/v1/localidades/estados/23/municipios` | Base da dimensão. UF 23 = Ceará |
-| Municípios com micro/meso/região | `GET /api/v1/localidades/estados/23/distritos` ou `/municipios` (aninhado) | Usar para região e mesorregião |
-| População estimada | `GET /api/v3/agregados/6579/periodos/{ano}/variaveis/9324?localidades=N6[N3[23]]` | **Um ano por chamada.** Ver anos em `/api/v3/agregados/6579/periodos` |
-| PIB dos Municípios (mil R$) | `GET /api/v3/agregados/5938/periodos/{ano}/variaveis/37?localidades=N6[N3[23]]` | Um ano por chamada. Atraso de cerca de 2 anos |
+| Municípios do Brasil | `GET /api/v1/localidades/municipios` | Base da dimensão (5.570). Cada um traz microrregião, mesorregião, UF e região |
+| Municípios com micro/meso/região | `GET /api/v1/localidades/municipios` (aninhado) | Usar para região e mesorregião |
+| População estimada | `GET /api/v3/agregados/6579/periodos/{ano}/variaveis/9324?localidades=N6[all]` | **Um ano por chamada.** Ver anos em `/api/v3/agregados/6579/periodos` |
+| PIB dos Municípios (mil R$) | `GET /api/v3/agregados/5938/periodos/{ano}/variaveis/37?localidades=N6[all]` | Um ano por chamada. Atraso de cerca de 2 anos |
 | IPCA mensal (Brasil) | `GET /api/v3/agregados/7060/periodos/{aaaamm}/variaveis/63?localidades=N1[all]` | Variação mensal. Buscar em lotes de 12 meses |
 
 Base: `https://servicodados.ibge.gov.br`. Confirmar a lista de períodos disponíveis antes de ingerir (`.../agregados/{id}/periodos`).
@@ -59,7 +59,7 @@ Base: `https://servicodados.ibge.gov.br`. Confirmar a lista de períodos dispon�
 
 ## 3. Como lidar com o limite da API do IBGE
 - Nunca pedir "todos os anos" ou "várias variáveis" juntas: **uma variável + um período por chamada**.
-- Municípios do Ceará (184) cabem numa chamada por ano com `N6[N3[23]]`.
+- Os 5.570 municípios do Brasil cabem numa chamada por ano com `N6[all]` (no início do projeto eram os 184 do Ceará, com `N6[N3[23]]`).
 - Pausa de 1 segundo entre chamadas, 3 tentativas com espera crescente (2 s, 4 s, 8 s) em caso de timeout ou erro 5xx.
 - Cada chamada gera **um registro** na bronze, o que facilita reprocessar só o que falhou.
 
@@ -114,7 +114,7 @@ Chave natural de controle: (`endpoint`, `parametros`). A bronze **só recebe ins
 ### Silver para Gold
 1. `pib_per_capita = pib_mil_reais * 1000 / populacao`, com PIB 2023 e população do ano mais próximo (2024); gravar `ano_pib` e `ano_populacao` na linha.
 2. `crescimento_pop_pct = (pop_2026 / pop_2024 - 1) * 100` (as duas estimativas são pós-Censo 2022 e comparáveis).
-3. Normalização min-max de cada critério entre os municípios elegíveis (Fortaleza e municípios sem dados ficam fora).
+3. Nota de cada critério pela posição percentual (`percent_rank`, 0 a 100) entre todos os municípios elegíveis do Brasil (Fortaleza e municípios sem dados ficam fora). Escolhida no lugar do min-max porque, com o país inteiro, um município muito grande (São Paulo) ou muito rico (cidades de petróleo) estica a escala e distorce o ranking.
 4. `nota_final = soma(peso_i * nota_i)` com os pesos de `gold.pesos_ranking` (padrão: população 25, PIB per capita 25, crescimento 20, PIB total 10, idosos 20).
 5. `gold.contexto_macro`: Selic e dólar com a média do mês; IPCA já mensal.
 
