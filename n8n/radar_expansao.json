@@ -25,13 +25,57 @@
     },
     {
       "parameters": {
+        "command": "cd /d \"C:\\Engenharia de Dados\\radar-expansao\" && \"%USERPROFILE%\\venv-radar\\Scripts\\python\" -m src.ingestao.verificar_novidades"
+      },
+      "name": "0. Verificar dados novos",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        260,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "a1b2c3d4-0001-4000-8000-000000000001",
+              "leftValue": "={{ $json.stdout }}",
+              "rightValue": "NOVIDADE=sim",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Há dado novo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
         "command": "cd /d \"C:\\Engenharia de Dados\\radar-expansao\" && \"%USERPROFILE%\\venv-radar\\Scripts\\python\" -m src.ingestao.rodar_tudo"
       },
       "name": "1. Buscar dados (bronze)",
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        260,
+        780,
         0
       ],
       "onError": "continueErrorOutput"
@@ -44,7 +88,7 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        520,
+        1040,
         0
       ],
       "onError": "continueErrorOutput"
@@ -57,10 +101,33 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        780,
+        1300,
         0
       ],
       "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "command": "cd /d \"C:\\Engenharia de Dados\\radar-expansao\" && \"%USERPROFILE%\\venv-radar\\Scripts\\python\" -m src.transformacao.conferir_qualidade"
+      },
+      "name": "4. Testes de qualidade",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "name": "Sem dado novo (nada a fazer)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        780,
+        200
+      ]
     },
     {
       "parameters": {
@@ -76,7 +143,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        520,
+        1040,
         260
       ]
     }
@@ -86,7 +153,43 @@
       "main": [
         [
           {
+            "node": "0. Verificar dados novos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "0. Verificar dados novos": {
+      "main": [
+        [
+          {
+            "node": "Há dado novo?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar erro por e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Há dado novo?": {
+      "main": [
+        [
+          {
             "node": "1. Buscar dados (bronze)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sem dado novo (nada a fazer)",
             "type": "main",
             "index": 0
           }
@@ -130,6 +233,24 @@
       ]
     },
     "3. Recalcular ranking (gold)": {
+      "main": [
+        [
+          {
+            "node": "4. Testes de qualidade",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar erro por e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. Testes de qualidade": {
       "main": [
         [],
         [
