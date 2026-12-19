@@ -15,7 +15,6 @@ import streamlit.components.v1 as components
 from dotenv import load_dotenv
 
 from painel_pharmageo import buscar_malhas, montar_html, preposicao_uf, referencia_nacional
-from analise_ia import MODELO as _MODELO_IA, gerar_analise
 
 st.set_page_config(page_title="Radar de Expansão — PharmaGeo BI", page_icon="📍", layout="wide")
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
@@ -1028,29 +1027,6 @@ if pagina == "Município":
                            (_I_DINHEIRO, "PIB per capita", f'R$ {inteiro(m["pib_per_capita"])}; a mediana {_de_uf} é R$ {inteiro(indicadores["pib_per_capita"].median())}.'),
                            (_I_CIDADE, "Região", str(m["mesorregiao"]))])
         recomendacao(f'{html.escape(nome)} está em {int(l["posicao"])}º lugar entre {len(ranking)} municípios. O ponto mais fraco é {fraco["Critério"]}. Antes de decidir, visite a cidade e confira a concorrência.')
-        # ---- Análise escrita por um LLM (Claude): recebe só os números do banco ----
-        with st.container(border=True, key="bloco_ia"):
-            st.markdown("**Análise com IA (LLM)**")
-            st.caption("Um LLM transforma os números desta cidade em um texto curto. Ele não calcula a nota: usa só os dados do banco e pode errar, então confira antes de decidir.")
-            if st.button("Gerar análise com IA", key="btn_ia"):
-                _dados_ia = {
-                    "municipio": str(m["nome"]), "uf": str(m.get("uf", "")), "mesorregiao": str(m["mesorregiao"]),
-                    "posicao_no_ranking_nacional": int(l["posicao"]), "nota_final_0_a_100": round(float(l["nota_final"]), 1),
-                    "notas_por_criterio_0_a_100": {c: round(float(l[col]), 1) for c, col in criterios},
-                    "pesos_do_ranking_pct": {str(k): float(v) for k, v in pesos["peso"].items()},
-                    "populacao": int(m["populacao"]), "ano_populacao": ano_pop,
-                    "crescimento_populacao_pct": round(float(m["crescimento_pop_pct"]), 2), "periodo_crescimento": f"{ano_pop_ini} a {ano_pop}",
-                    "pib_per_capita_reais": round(float(m["pib_per_capita"])), "pib_total_reais": round(float(m["pib_mil_reais"]) * 1000), "ano_pib": ano_pib,
-                    "idosos_65_mais_pct": round(float(m["idosos_pct"]), 1),
-                    "ponto_forte": str(forte["Critério"]), "ponto_fraco": str(fraco["Critério"]),
-                }
-                with st.spinner("Gerando a análise..."):
-                    _texto_ia = gerar_analise(_dados_ia)
-                if _texto_ia == "__SEM_CHAVE__":
-                    st.warning("Falta a chave da API do LLM. Coloque ANTHROPIC_API_KEY no arquivo .env (ou nos Secrets do Streamlit) e rode de novo.")
-                else:
-                    st.markdown(_texto_ia)
-                    st.caption(f"Texto gerado por IA (modelo {_MODELO_IA}) a partir dos números acima. Não substitui a visita ao local.")
     else:
         st.info(m["motivo_fora"] or "Este município não entra no ranking.")
 

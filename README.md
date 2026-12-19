@@ -196,8 +196,6 @@ Usei um LLM (Claude, da Anthropic) como parceiro de desenvolvimento, em conversa
 - **Expansão para o Brasil:** adaptar a ingestão (todos os municípios, `N6[all]`), a silver, a gold (estado, região e capital), o painel (filtros de região e estado) e os textos.
 - **Entrega:** textos do README e a apresentação de 6 slides.
 
-**IA dentro do produto:** na página Município do painel há o botão **Gerar análise com IA**. Um LLM (Claude) recebe só os números da cidade que vêm do banco e escreve um texto curto: por que a cidade está nessa posição, pontos de atenção e o que conferir antes de decidir. Ele não calcula a nota, e o painel avisa que o texto é gerado por IA. O código está em `src/app/analise_ia.py`, e a chave fica no `.env` (nunca no GitHub).
-
 **O que eu conferi e decidi sozinha**
 - Escolhi o cliente (rede de farmácias), comecei pelo Ceará (base menor), depois ampliei para o Brasil inteiro, e deixei Fortaleza fora do ranking, porque a rede já atua lá.
 - Quis poder comparar estados, por exemplo Ceará e Rio Grande do Norte, e pedi as regiões do Brasil no topo dos filtros.
