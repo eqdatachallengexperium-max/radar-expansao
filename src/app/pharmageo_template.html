@@ -569,7 +569,7 @@ function calcular() {
         const n = posPct(k, m[k]); // 0 a 100: parcela dos municípios com valor menor
         r.notas[k] = n; r.contrib[k] = n * pe[k]; s += r.contrib[k];
       });
-      r.iat = s;
+      r.iat = Math.round(s * 100) / 100; // 2 casas, como a gold (evita 60,9499... aparecer como 60,9 e a gold como 61,0)
     }
     r.classe = classificar(r.iat, lim);
     r.passaPorte = m.pop != null && m.pop >= +F.popmin && m.pop <= +F.popmax;
