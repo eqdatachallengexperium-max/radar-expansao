@@ -2,6 +2,9 @@
 
 Uso: python -m src.carregar_base
 
+Atenção: os CSVs de base_dados/csv são um recorte do Ceará (184 municípios), do início do projeto. Para ter o Brasil
+inteiro, rode o pipeline completo (ingestão, silver e gold) em vez deste script.
+
 O que faz, em ordem:
   1. cria as tabelas da silver (src/transformacao/sql/03_cria_silver.sql);
   2. grava os CSVs da pasta base_dados/csv na silver ("inserir ou atualizar": pode rodar de novo);

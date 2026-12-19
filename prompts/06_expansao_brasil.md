@@ -41,3 +41,24 @@
 - Percebi que um estado por vez não permitia comparar Ceará e Rio Grande do Norte, e pedi o filtro com mais de um estado.
 - Pedi para trocar os textos que ainda falavam só do Ceará, e mantive os textos históricos da pasta `prompts/` como registro.
 
+## Prompt 5
+**Prompt:** Disse que o foco é farmácia e não escola, e pedi para tirar os dados do Censo Escolar. Depois pedi para mudar todos os textos descritivos: apresentação, painel, README e os comentários do banco e dos scripts.
+
+**Entrega da IA:**
+- Remoção do Censo Escolar da ingestão, da silver, da gold, do painel e da planilha de exportação (a tabela antiga continua no banco, sem uso).
+- Apresentação de 6 slides refeita para o Brasil (era feita de imagens e não dava para editar o texto), com `apresentacao.ppsx`, `.pdf` e uma versão editável.
+- Revisão dos comentários dos scripts e do SQL, e das notas sobre o recorte do Ceará em `base_dados/`.
+
+**Ajustes meus:**
+- Pedi para tirar o nome de Fortaleza dos slides e para dizer "cidades" em vez de "municípios" no cartão do cliente.
+- Percebi que o slide do ranking destacava o Ceará e pedi o foco no Brasil todo.
+- A IA tinha colocado notas inventadas no slide do ranking. Só a primeira vinha dos meus dados, e as outras foram tiradas.
+
+## Prompt 6
+**Prompt:** Disse que preciso usar LLM e explicar, e escolhi um LLM dentro do painel, além de ter usado IA para construir o projeto.
+
+**Entrega da IA:** `src/app/analise_ia.py` e o botão **Gerar análise com IA** na página Município. O LLM (Claude) recebe só os números da cidade que vêm do banco, e a instrução é não inventar dados e dizer o que precisa ser conferido em visita. Se não houver chave, o painel avisa e o resto funciona.
+
+**Ajustes meus:**
+- Decidi que o LLM só explica a nota e não a calcula, para o ranking continuar sendo auditável.
+- Configurei a minha própria chave da API no `.env` e nos Secrets do Streamlit, e nunca no código.

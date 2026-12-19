@@ -28,7 +28,7 @@ def periodos(agregado: int):
 
 
 def main():
-    print("Municípios do Ceará:")
+    print("Municípios do Ceará (exemplo da exploração; o pipeline completo usa o Brasil inteiro, N6[all]):")
     muns = pegar(f"{IBGE}/api/v1/localidades/estados/23/municipios") or []
     print(f"  {len(muns)} municípios; exemplo: {muns[0]['id']} {muns[0]['nome']}" if muns else "  sem resposta")
 

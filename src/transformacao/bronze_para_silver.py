@@ -1,6 +1,7 @@
 """Etapa 4: lê a bronze (JSON como veio) e grava a silver (tabelas tratadas).
 Uso: python -m src.transformacao.bronze_para_silver
-Pode rodar de novo: usa "inserir ou atualizar", então não duplica nada. A bronze nunca é alterada."""
+Pode rodar de novo: usa "inserir ou atualizar", então não duplica nada. A bronze nunca é alterada.
+Trata os 5.570 municípios do Brasil. Valores ausentes do IBGE ("-", "...", "X") viram nulo."""
 import re
 from datetime import date, datetime
 

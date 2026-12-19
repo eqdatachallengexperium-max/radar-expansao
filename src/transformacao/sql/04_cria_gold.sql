@@ -1,4 +1,6 @@
 -- Camada gold: tabelas prontas para o dashboard. Pode rodar de novo: recria tudo a partir da silver.
+-- Cobre o Brasil inteiro. A nota de cada critério é a posição percentual (percent_rank, 0 a 100) entre os municípios
+-- elegíveis do Brasil; só Fortaleza fica fora do ranking (a rede já atua lá). posicao = nacional, posicao_uf = no estado.
 -- Os pesos padrão são regravados a cada execução (no painel você muda os pesos na hora, sem mexer aqui).
 
 create table if not exists gold.pesos_ranking (

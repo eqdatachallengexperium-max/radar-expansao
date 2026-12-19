@@ -77,7 +77,7 @@ create table if not exists silver.fato_inpc_mensal (
     variacao_pct numeric
 );
 
--- Censo Escolar (MEC/INEP via IBGE): matrículas e escolas por município e ano
+-- Censo Escolar (MEC/INEP via IBGE): tabela do início do projeto. O Radar agora é só de farmácias e NÃO a usa mais.
 create table if not exists silver.fato_escola_municipio (
     id_municipio          text not null references silver.dim_municipio (id_municipio),
     ano                   int  not null,

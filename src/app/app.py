@@ -571,9 +571,12 @@ g = _grupo("filtros", "Filtros")
 if "id_uf" in indicadores.columns and "regiao" in indicadores.columns and indicadores["id_uf"].notna().any():
     _ordem_reg = ["Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul"]
     _regs_br = [r for r in _ordem_reg if r in set(indicadores["regiao"].dropna())]
+    _TODAS = "Todas as regiões"
+    _regs_br = [_TODAS] + _regs_br
     _reg_br = g.selectbox("Região do Brasil", _regs_br, index=_regs_br.index("Nordeste") if "Nordeste" in _regs_br else 0,
-                          help="Escolha a região do país; o filtro abaixo mostra só os estados dela.")
-    _ufs = indicadores.loc[indicadores["regiao"] == _reg_br, ["id_uf", "estado", "uf"]].dropna().drop_duplicates().sort_values("estado")
+                          help="Escolha a região do país; o filtro abaixo mostra só os estados dela. Com \"Todas as regiões\" você pode comparar estados de regiões diferentes.")
+    _base_ufs = indicadores if _reg_br == _TODAS else indicadores.loc[indicadores["regiao"] == _reg_br]
+    _ufs = _base_ufs[["id_uf", "estado", "uf"]].dropna().drop_duplicates().sort_values("estado")
     _lista_ufs = _ufs["estado"].tolist()
     _padrao_uf = ["Ceará"] if "Ceará" in _lista_ufs else _lista_ufs[:1]
     _sel = g.multiselect("Estado", _lista_ufs, default=_padrao_uf,
@@ -1228,7 +1231,7 @@ if pagina == "Metodologia":
 - O crescimento compara só estimativas de {ano_pop_ini} e {ano_pop}, porque as anteriores a 2022 usam outra base (o Censo 2022 aconteceu no meio).
 - **O ranking ainda não considera a concorrência** (quantas farmácias já existem em cada cidade). A tabela de empresas do IBGE (CEMPRE) não separa por atividade, então esse dado precisa vir de outra fonte, como o CNES. Antes de decidir, confira a concorrência na cidade.
 - A porcentagem de idosos é do Censo 2022 (um único ano).
-- Fortaleza fica fora do ranking do Ceará: a rede já atua nela e o mercado da capital é de outra natureza. As demais capitais entram normalmente.
+- Fortaleza fica fora do ranking: a rede já atua nela e o mercado da capital é de outra natureza. As demais capitais entram normalmente.
 - É uma ferramenta de apoio. Ela não substitui a visita ao local e a análise do ponto comercial.
 
 **De onde vêm os números:** IBGE (população, PIB, IPCA) e Banco Central (Selic e dólar), guardados na camada bronze, tratados na silver e calculados na gold. Este painel lê apenas a gold.

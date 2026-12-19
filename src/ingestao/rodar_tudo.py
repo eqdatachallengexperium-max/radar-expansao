@@ -1,6 +1,8 @@
 """Etapa 3: busca os dados do IBGE e do Banco Central e grava na bronze, exatamente como vieram.
 Uso: python -m src.ingestao.rodar_tudo
-Pode rodar de novo: o que já está na bronze (mesmo endpoint e mesmos parâmetros) é pulado."""
+Pode rodar de novo: o que já está na bronze (mesmo endpoint e mesmos parâmetros) é pulado.
+Cobre os 5.570 municípios do Brasil (N6[all]). Para respeitar o limite do IBGE, cada chamada pede UMA variável
+e UM período (um ano de população, um ano de PIB, um mês de índice de preços); se falhar, tenta de novo."""
 import json
 import time
 from datetime import date, datetime, timedelta

@@ -42,6 +42,7 @@ Os pesos são parâmetros de negócio: o diretor pode ajustá-los no dashboard e
 - Dados do IBGE: população estimada (agregado 6579), PIB dos Municípios (agregado 5938), pessoas com 65 anos ou mais (agregado 9514) e IPCA mensal (agregados 7060 e 1737).
 - Dados do Banco Central: meta da Selic (série 432) e dólar (série 10813).
 - Pipeline em três camadas (bronze, silver, gold), automação no n8n e dashboard no Streamlit.
+- Na página Município, um texto de apoio escrito por um LLM a partir dos números do banco (a IA não calcula a nota).
 
 **Fora:**
 - Dados privados da rede (vendas, localização de lojas).

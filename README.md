@@ -78,16 +78,17 @@ Os pesos podem ser mudados no painel e o ranking é recalculado na hora. Fortale
 | `src/app/` | Painel Streamlit **Radar de Expansão · PharmaGeo BI** (`app.py`, `painel_pharmageo.py`, `pharmageo_template.html`) |
 | `src/ingestao/`, `src/transformacao/` | Pipeline: APIs → bronze → silver → gold, e os SQL de criação das camadas |
 | `src/carregar_base.py` | Carrega a base trabalhada (`base_dados/csv`) no Supabase, sem chamar as APIs |
-| `base_dados/csv/` | A base de dados trabalhada, em CSV: as tabelas da silver e uma cópia do ranking e do contexto macro publicados |
+| `base_dados/csv/` | Base de dados em CSV: **recorte do Ceará (184 municípios)** do início do projeto. A base do Brasil inteiro está no banco e é gerada pelo pipeline |
 | `base_dados/radar_expansao_base.sql` | A mesma base em um único SQL para colar no SQL Editor do Supabase (cria a silver, grava os dados e recalcula a gold) |
 | `base_dados/dados_radar.xlsx` | Planilha exportada do banco, uma aba por assunto |
-| `base_dados/malha_ceara_municipios.geojson` | Limites dos 184 municípios (IBGE), para o mapa abrir mesmo sem internet |
+| `base_dados/malha_ceara_municipios.geojson` | Limites dos municípios do Ceará (IBGE), para o mapa do Ceará abrir sem internet. Os outros estados baixam a malha do IBGE |
 | `pharmageo/PharmaGeo_BI.html` | Versão do painel em um único HTML, com os dados embutidos (abre direto no navegador) |
 | `.vscode/` | Configuração do VS Code: extensões recomendadas, botões de execução (F5) e tarefas |
 | `.github/workflows/` | GitHub Actions: conferência do código a cada push e atualização semanal dos dados |
 | `.env.example` | Modelo do arquivo de conexão com o Supabase |
 
-### Tabelas da base (`base_dados/csv/`)
+### Tabelas da base (`base_dados/csv/`, recorte do Ceará)
+As contagens abaixo são do recorte do Ceará. No banco, depois do pipeline, a silver tem os 5.570 municípios do Brasil. A tabela de escolas é do início do projeto e não é mais usada.
 | Arquivo | Linhas | Conteúdo |
 |---|---:|---|
 | `silver_dim_municipio.csv` | 184 | Municípios do Ceará, mesorregião e microrregião |
@@ -194,6 +195,8 @@ Usei um LLM (Claude, da Anthropic) como parceiro de desenvolvimento, em conversa
 - **Automação:** montagem do fluxo semanal no n8n, com aviso de erro por e-mail.
 - **Expansão para o Brasil:** adaptar a ingestão (todos os municípios, `N6[all]`), a silver, a gold (estado, região e capital), o painel (filtros de região e estado) e os textos.
 - **Entrega:** textos do README e a apresentação de 6 slides.
+
+**IA dentro do produto:** na página Município do painel há o botão **Gerar análise com IA**. Um LLM (Claude) recebe só os números da cidade que vêm do banco e escreve um texto curto: por que a cidade está nessa posição, pontos de atenção e o que conferir antes de decidir. Ele não calcula a nota, e o painel avisa que o texto é gerado por IA. O código está em `src/app/analise_ia.py`, e a chave fica no `.env` (nunca no GitHub).
 
 **O que eu conferi e decidi sozinha**
 - Escolhi o cliente (rede de farmácias), comecei pelo Ceará (base menor), depois ampliei para o Brasil inteiro, e deixei Fortaleza fora do ranking, porque a rede já atua lá.
