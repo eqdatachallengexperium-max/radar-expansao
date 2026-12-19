@@ -119,14 +119,28 @@ Chave natural de controle: (`endpoint`, `parametros`). A bronze **só recebe ins
 5. `gold.contexto_macro`: Selic e dólar com a média do mês; IPCA já mensal.
 
 ## 6. Carga de dados novos (n8n)
-Workflow semanal (segunda-feira, 06h):
-1. Consultar no Postgres o último período salvo de cada fonte (`max(ano)`, `max(data)`).
-2. Perguntar às APIs se há período mais novo (lista de períodos do IBGE; datas após a última do BCB).
-3. Se houver, buscar **só o que é novo**, gravar na bronze, e executar a transformação para silver e gold.
-4. Registrar o resultado em `bronze.log_execucao` (data, fonte, linhas inseridas, status).
-5. Em caso de erro, o workflow para e avisa.
+Fluxo semanal (segunda-feira, 6h), exportado em `n8n/radar_expansao.json`:
 
-Exportar o workflow para `n8n/radar_expansao.json` e guardar print de uma execução bem-sucedida.
+| Bloco | Comando | O que faz |
+|---|---|---|
+| 0. Verificar dados novos | `python -m src.ingestao.verificar_novidades` | Pergunta ao IBGE os períodos de cada tabela (`/agregados/{id}/periodos`), confere na bronze se cada chamada (endpoint + parâmetros) já existe e vê se a última data do BCB ficou para trás. **Não grava nada.** Imprime `NOVIDADE=sim` ou `NOVIDADE=nao` |
+| Há dado novo? | (bloco "se" do n8n) | Com `NOVIDADE=sim` segue para os blocos 1 a 4. Com `NOVIDADE=nao`, termina em "Sem dado novo (nada a fazer)" |
+| 1. Buscar dados (bronze) | `python -m src.ingestao.rodar_tudo` | Busca **só o que é novo** (o que já está na bronze é pulado) e registra em `bronze.log_execucao` |
+| 2. Tratar dados (silver) | `python -m src.transformacao.bronze_para_silver` | Achata o JSON e faz "inserir ou atualizar" |
+| 3. Recalcular ranking (gold) | `python -m src.transformacao.executar_sql src/transformacao/sql/04_cria_gold.sql` | Recria a gold por inteiro a partir da silver |
+| 4. Testes de qualidade | `python -m src.transformacao.conferir_qualidade` | Falha se alguma verificação da Seção 6.1 não passar |
+
+Qualquer bloco que falhe leva ao **e-mail de aviso** e interrompe o fluxo. Guardar print de uma execução bem-sucedida em `prints/`.
+
+### 6.1 Testes de qualidade
+`src/transformacao/conferir_qualidade.py` sai com código 1 se alguma verificação falhar (e o n8n interrompe o fluxo):
+- **Bronze:** há respostas do IBGE e do BCB, e todas as guardadas têm HTTP 200.
+- **Silver:** `dim_municipio` com cerca de 5.570 municípios (hoje 5.571), `dim_estado` com 27 estados, `dim_regiao` com 5 regiões, fatos de população, PIB e macro não vazios.
+- **Gold:** `indicadores_municipio` com o mesmo número de municípios da silver; ranking não vazio, com todos os elegíveis, sem município repetido, com notas entre 0 e 100, posição 1 existente, sem Fortaleza; pesos com soma maior que zero; contexto macro não vazio.
+- **Aviso (não falha):** contexto macro com mais de 120 dias de atraso.
+
+### 6.2 Rastreabilidade
+Qualquer número do painel chega ao dado original: gold, silver (por código de município e ano) e bronze (por endpoint e parâmetros), onde está o JSON exatamente como a API devolveu. O README traz uma consulta de exemplo. A silver ainda não guarda o `id` da linha da bronze em cada registro; isso fica como evolução possível.
 
 ## 7. Stack e como rodar
 - Python 3.11+, `requests`, `pandas`, `psycopg[binary]` (ou `SQLAlchemy`), `python-dotenv`, `streamlit`, `plotly`.
@@ -145,7 +159,7 @@ streamlit run src/app/app.py
 ```
 
 ## 8. Dashboard (Streamlit)
-Abas: **Síntese executiva**, **Cenário macroeconômico**, **Atratividade territorial**, **Ranking municipal** (com filtros por estado e região, sliders de peso), **Município**, **Explorar os dados** e **Metodologia**. Lê **apenas** o schema `gold`, com um usuário de leitura.
+Filtros da barra lateral: **Região do Brasil** (inclui "Todas as regiões"), **Estado** (um ou mais, para comparar estados, mesmo de regiões diferentes) e **Mesorregião**. As notas têm a mesma escala nacional, então a comparação entre estados é válida. Abas: **Síntese executiva**, **Cenário macroeconômico**, **Atratividade territorial**, **Ranking municipal** (com filtros por estado e região, sliders de peso), **Município**, **Explorar os dados** e **Metodologia**. Lê **apenas** o schema `gold`, com um usuário de leitura.
 
 ## 9. Segurança
 - Nenhuma senha ou URL de banco no código ou no GitHub; só em `.env` (fora do Git) e nos Secrets do Streamlit Cloud e do n8n.
@@ -158,3 +172,14 @@ Abas: **Síntese executiva**, **Cenário macroeconômico**, **Atratividade terri
 - IPCA por grupo: tabela 7060, variável 63, classificação 315 (grupos 7170, 7445, 7486, 7558, 7625, 7660, 7712, 7766, 7786), de 2020 em diante. Tabelas: `silver.fato_ipca_grupo`, `gold.ipca_grupo`.
 - Novas tabelas: `silver.fato_idosos_censo`, `gold.serie_municipio`.
 - Concorrência (nº de farmácias) fica fora por falta de fonte municipal simples no IBGE.
+
+## 10. Decisões de projeto (e por quê)
+| Decisão | Motivo |
+|---|---|
+| Nota por **percentil** (`percent_rank`), e não min-max | No Brasil inteiro, São Paulo e as cidades de petróleo esticavam a escala do min-max, e o primeiro ranking nacional ficou sem sentido. O percentil não é distorcido por valores extremos |
+| Escala **nacional** com filtros, e não uma nota por estado | Permite comparar cidades de estados diferentes (por exemplo, Ceará e Rio Grande do Norte) |
+| Só **Fortaleza** fora do ranking | A rede já atua nela. As outras capitais podem ser bons mercados, e o filtro de porte do painel decide se aparecem |
+| Concorrência **fora** da nota | Não há fonte municipal simples no IBGE. Registrado como limitação e próximo passo |
+| **Sem Censo Escolar** | O cliente é uma rede de farmácias. A tabela `silver.fato_escola_municipio` ficou no banco, sem uso |
+| Uma variável e um período por chamada ao IBGE | Respeita o limite da API e permite reprocessar só o que falhou |
+| Bronze só recebe `INSERT` | É o "cofre": se algo der errado nas camadas de cima, recomeça-se dali sem chamar a API |

@@ -86,6 +86,10 @@ Os pesos podem ser mudados no painel e o ranking é recalculado na hora. Fortale
 | `.vscode/` | Configuração do VS Code: extensões recomendadas, botões de execução (F5) e tarefas |
 | `.github/workflows/` | GitHub Actions: conferência do código a cada push e atualização semanal dos dados |
 | `.env.example` | Modelo do arquivo de conexão com o Supabase |
+| `docs/` | Exploração das APIs, com o que foi observado e que sustenta as regras do `spec.md` |
+| `prints/` | Prints do painel e da execução do fluxo no n8n |
+| `src/transformacao/conferir_qualidade.py` | Testes de qualidade das três camadas (usado no fim do fluxo do n8n) |
+| `src/ingestao/verificar_novidades.py` | Verifica se há dado novo nas APIs (usado no começo do fluxo do n8n) |
 
 ### Tabelas da base (`base_dados/csv/`, recorte do Ceará)
 As contagens abaixo são do recorte do Ceará. No banco, depois do pipeline, a silver tem os 5.570 municípios do Brasil. A tabela de escolas é do início do projeto e não é mais usada.
@@ -198,9 +202,11 @@ where r.endpoint like '%/agregados/6579/variaveis/9324'
 O elo entre as camadas é o código do município e o período, e a chave de cada resposta na bronze é o endereço mais os parâmetros. A silver ainda não guarda o número da linha da bronze em cada registro (um próximo passo possível).
 
 ## Limitações
-- O PIB dos municípios mais recente é de 2023 (o IBGE publica com cerca de 2 anos de atraso).
-- Não há estimativa de população para 2022 e 2023 (anos do Censo). O PIB per capita usa a população de 2024.
-- **O ranking não mede a concorrência** (quantas farmácias já existem) nem a renda real das famílias.
+- **Concorrência:** o ranking não mede quantas farmácias já existem em cada cidade, nem a renda real das famílias. O IBGE não tem uma tabela municipal simples de farmácias; a fonte natural seria o CNES. É o próximo passo mais importante.
+- **PIB per capita inflado:** em cidades com muita arrecadação de petróleo, o PIB per capita é alto sem refletir o poder de compra. A nota por percentil e o peso de 25% limitam o efeito, mas é preciso conferir em visita.
+- **Cidades pequenas:** sem filtro de porte, municípios com poucos habitantes podem aparecer bem colocados. Por isso o painel traz o filtro "Só cidades médias" (50 a 500 mil habitantes), ligado por padrão. Ele também deixa de fora as capitais maiores, como Manaus e Maceió: desmarque o filtro para vê-las.
+- **Defasagem dos dados:** o PIB mais recente é de 2023 (o IBGE publica com cerca de 2 anos de atraso). Não há estimativa de população para 2022 e 2023 (anos do Censo), então o PIB per capita usa a população de 2024.
+- **Idosos:** a porcentagem de pessoas com 65 anos ou mais vem do Censo 2022 (um único ano).
 - É uma ferramenta de apoio, e não substitui a visita ao local e a análise do ponto comercial.
 
 ## Expansão para o Brasil
@@ -213,7 +219,13 @@ O projeto começou só com o Ceará e foi ampliado para o país inteiro, sem mud
 - **`base_dados/`:** é a cópia de entrega, só do Ceará. Para ter o Brasil inteiro, rode a ingestão, a silver e a gold.
 
 ## Documentos
-[`prd.md`](prd.md) · [`spec.md`](spec.md) · [`agents.md`](agents.md) · [`prompts/`](prompts/)
+| Documento | O que responde |
+|---|---|
+| [`prd.md`](prd.md) | **O quê e por quê:** cliente, perguntas de negócio, critérios e pesos do ranking, escopo e limitações |
+| [`spec.md`](spec.md) | **Como:** arquitetura, endpoints, modelo das tabelas, regras de transformação, n8n, testes de qualidade e decisões do projeto |
+| [`docs/exploracao-apis.md`](docs/exploracao-apis.md) | **Evidências:** o que foi observado nas APIs e que sustenta as regras do `spec.md` |
+| [`agents.md`](agents.md) | **Regras de trabalho** da IA neste repositório |
+| [`prompts/`](prompts/) | **Registro do uso de IA:** o prompt, o que a IA entregou e o que eu ajustei |
 
 ## Como eu usei IA neste projeto
 Usei um LLM (Claude, da Anthropic) como parceiro de desenvolvimento, em conversas passo a passo. Eu defini o cliente, a pergunta e as decisões; o LLM ajudou a escrever, explicar e acelerar. O registro dos prompts está em [`prompts/`](prompts/): um arquivo por etapa, com o prompt, o que a IA entregou e os meus ajustes. A IA guardou uma cópia `.bak_*` de cada arquivo antes de alterá-lo.

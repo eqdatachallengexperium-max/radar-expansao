@@ -17,7 +17,8 @@ radar-expansao/
 │   ├── transformacao/  bronze → silver → gold (Python e SQL)
 │   │   └── sql/        scripts .sql numerados (01_..., 02_...)
 │   └── app/            Streamlit (só lê a gold)
-├── n8n/                workflow exportado (.json) e print da execução
+├── n8n/                workflow exportado (.json)
+├── prints/             prints do painel e da execução do n8n
 ├── requirements.txt, .env.example, .gitignore
 ```
 
@@ -47,6 +48,8 @@ radar-expansao/
 - Copiar dados da internet para dentro do código (tudo vem das APIs oficiais).
 - Fazer `git push --force`, commitar `.env` ou arquivos de dados grandes.
 - Considerar uma tarefa concluída sem rodar o código ou a consulta e conferir o resultado.
+- Inventar números, notas ou resultados (em slides, README ou painel): todo número vem do banco ou da API.
+- Mexer em telas ou partes do sistema que não foram pedidas.
 
 ## 6. Padrão de commits
 Formato: `tipo: resumo curto no imperativo`
@@ -58,6 +61,6 @@ Exemplos:
 Commits pequenos e frequentes, um assunto por commit.
 
 ## 7. Qualidade
-- Depois de cada carga, conferir contagens (ex.: 5.570 municípios do Brasil) e valores nulos.
+- Depois de cada carga, rodar `python -m src.transformacao.conferir_qualidade` e conferir contagens (ex.: 5.570 municípios do Brasil) e valores nulos. Se um teste falhar, corrigir antes de seguir.
 - Comentários em português, só onde o "porquê" não é óbvio.
 - Funções curtas e com nome claro; sem código repetido entre ingestão da população e do PIB.

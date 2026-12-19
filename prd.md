@@ -47,7 +47,7 @@ Os pesos são parâmetros de negócio: o diretor pode ajustá-los no dashboard e
 - Dados privados da rede (vendas, localização de lojas).
 - Mapa de concorrentes (outras farmácias) e análise de aluguel de pontos.
 - Previsão estatística ou de machine learning.
-- Outros estados (a arquitetura permite incluí-los depois, mas não é entregue agora).
+- Histórico dos rankings ao longo do tempo (cada execução recalcula a gold por inteiro).
 
 ## 6. Como saber que deu certo
 - O pipeline roda do início ao fim, sem intervenção, com as duas APIs.
@@ -60,3 +60,8 @@ Os pesos são parâmetros de negócio: o diretor pode ajustá-los no dashboard e
 - A estimativa de população não existe para todos os anos, e o PIB dos Municípios sai com cerca de dois anos de atraso. O ranking usa o **ano mais recente de cada fonte** (população 2024 a 2026; PIB até 2023) e isso fica visível no dashboard.
 - O PIB per capita é calculado com o PIB e a população do **mesmo ano** sempre que possível. Quando não for, o ano de cada um é mostrado.
 - O ranking é uma ferramenta de apoio. Ele não substitui a visita ao local e a análise de ponto comercial.
+- **O ranking não mede a concorrência** (quantas farmácias já existem em cada cidade) nem a renda real das famílias. O IBGE não tem uma tabela municipal simples de farmácias; a fonte natural seria o CNES, e isso fica como próximo passo.
+- **Cidades com PIB per capita inflado.** Em municípios com muita arrecadação de petróleo, o PIB per capita é alto sem refletir o poder de compra da população. A nota por percentil e o peso de 25% limitam o efeito, mas ele existe e deve ser conferido em visita.
+- **Cidades muito pequenas.** Sem filtro de porte, municípios pequenos com poucos habitantes podem aparecer bem colocados em crescimento e PIB per capita. Por isso o painel traz o filtro "Só cidades médias" (50 a 500 mil habitantes).
+- **Fortaleza fica de fora de propósito** (a rede já atua nela). As outras capitais entram no ranking normalmente, e o filtro de porte do painel é que decide se aparecem.
+- O ranking é uma ferramenta de apoio. Não substitui a visita ao local nem a análise do ponto comercial.
