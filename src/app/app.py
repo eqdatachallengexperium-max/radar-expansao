@@ -602,7 +602,7 @@ _tem_ce = 23 in _ids_uf
 _txt_rm = "na Região Metropolitana de Fortaleza" if _id_uf == 23 else "em mesorregiões metropolitanas"
 _perto_cap = "perto de Fortaleza" if _id_uf == 23 else "em mesorregiões metropolitanas"
 _regiao = g.selectbox(f"Mesorregião {_de_uf}", ["Todas as regiões"] + sorted(ranking["mesorregiao"].dropna().unique()),
-                     help="Filtra a Síntese e o Ranking. A posição continua sendo a do ranking geral.")
+                     help="Filtra a Síntese e o Ranking. A posição vai de 1 em diante entre as cidades que passam nos filtros.")
 regioes = [] if _regiao == "Todas as regiões" else [_regiao]
 so_medias = g.checkbox("Só cidades médias", value=True, help="População entre 50 mil e 500 mil habitantes (estimativa mais recente).")
 so_acima = g.checkbox("Só acima da mediana em PIB per capita", value=True, help=f"PIB per capita maior que a mediana dos municípios {_de_uf}.")
@@ -909,7 +909,7 @@ if pagina == "Ranking municipal":
         if so_acima:
             vis = vis[vis["pib_per_capita"] > mediana_pc]
         vis = vis.reset_index(drop=True)
-        vis["pos"] = vis["pos_geral"]  # a posição não muda quando você aplica filtros
+        vis["pos"] = vis.index + 1  # posição entre as cidades que passam nos filtros (1, 2, 3...), igual ao mapa
 
         top10 = vis.head(10)
         if len(top10):
