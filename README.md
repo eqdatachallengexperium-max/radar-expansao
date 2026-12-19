@@ -167,6 +167,32 @@ Como usar (Windows):
 4. No bloco **Avisar erro por e-mail**, escolha sua credencial do Gmail e o destinatário.
 5. Teste com **Execute workflow** e, para ativar a rotina semanal, clique em **Publish**. O n8n precisa estar aberto e o computador ligado na segunda-feira.
 
+## Como conferir a qualidade e rastrear um número
+**Testes de qualidade.** O script [`src/transformacao/conferir_qualidade.py`](src/transformacao/conferir_qualidade.py) confere as três camadas e **falha** (código de saída 1) se algo estiver errado, em vez de dizer "sucesso" com uma gold vazia. Ele verifica, entre outras coisas: respostas do IBGE e do Banco Central na bronze, todas com HTTP 200; 27 estados, 5 regiões e cerca de 5.570 municípios na silver; todos os municípios na gold; ranking sem repetidos, com notas entre 0 e 100 e sem Fortaleza; e contexto macro preenchido. Para rodar:
+
+```bash
+python -m src.transformacao.conferir_qualidade
+```
+
+No n8n, para o aviso por e-mail também valer para os testes, copie o bloco **3. Recalcular ranking (gold)**, troque o comando por `python -m src.transformacao.conferir_qualidade` e ligue o novo bloco depois dele, antes de **Avisar erro por e-mail**.
+
+**Rastreabilidade (do painel até a resposta original).** A silver e a gold são calculadas só a partir da bronze, que guarda o JSON exatamente como o IBGE e o Banco Central enviaram, com a fonte, o endereço e os parâmetros usados, a data e o status HTTP. Para conferir um número, compare a silver com a bronze. Exemplo com a população de Sobral (código IBGE 2312908) em 2025, no SQL Editor do Supabase:
+
+```sql
+-- o que está na silver (e na gold)
+select populacao from silver.fato_populacao where id_municipio = '2312908' and ano = 2025;
+
+-- o que veio da API, na bronze
+select r.id, r.ingerido_em, r.endpoint, s->'localidade'->>'nome' as municipio, s->'serie'->>'2025' as populacao_original
+from bronze.respostas_api r,
+     jsonb_array_elements(r.resposta->0->'resultados'->0->'series') s
+where r.endpoint like '%/agregados/6579/variaveis/9324'
+  and r.parametros->>'periodo' = '2025'
+  and s->'localidade'->>'id' = '2312908';
+```
+
+O elo entre as camadas é o código do município e o período, e a chave de cada resposta na bronze é o endereço mais os parâmetros. A silver ainda não guarda o número da linha da bronze em cada registro (um próximo passo possível).
+
 ## Limitações
 - O PIB dos municípios mais recente é de 2023 (o IBGE publica com cerca de 2 anos de atraso).
 - Não há estimativa de população para 2022 e 2023 (anos do Censo). O PIB per capita usa a população de 2024.
